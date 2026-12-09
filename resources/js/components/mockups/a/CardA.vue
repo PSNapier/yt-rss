@@ -420,3 +420,24 @@ const run = (fn: () => void) => {
     transform: translateY(-4px) scale(0.98);
 }
 </style>
+
+<style scoped>
+/* Compact density: five or six columns leave no room for the avatar, so the
+   title takes its width, the way YouTube drops avatars in dense shelves. */
+.mk[data-density='compact'] .a-avatar {
+    display: none;
+}
+
+.mk[data-density='compact'] .a-meta {
+    gap: 0.25rem;
+}
+
+.mk[data-density='compact'] .a-title {
+    font-size: 0.9375rem;
+}
+
+.mk[data-density='compact'] .a-channel,
+.mk[data-density='compact'] .a-age {
+    font-size: 0.8125rem;
+}
+</style>
