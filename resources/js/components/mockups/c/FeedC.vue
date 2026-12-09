@@ -70,6 +70,18 @@ const programme = computed(() =>
                 days.get(key)!.items.push(v);
             }
 
+            // The day opens on its newest unseen title, so the featured frame
+            // is never a greyed-out, already-watched one.
+            for (const day of days.values()) {
+                const idx = day.items.findIndex(
+                    (v) => v.user_state !== 'watched',
+                );
+
+                if (idx > 0) {
+                    day.items.unshift(...day.items.splice(idx, 1));
+                }
+            }
+
             return { ...bucket, days: [...days.values()] };
         })
         .filter((b) => b.days.length > 0),
@@ -278,10 +290,15 @@ const openLead = () => {
                             class="c-grid mk-rise"
                         >
                             <CardC
-                                v-for="video in day.items"
+                                v-for="(video, i) in day.items"
                                 :key="video.youtube_video_id"
                                 :video="video"
                                 :feed="feed"
+                                :featured="
+                                    i === 0 &&
+                                    day.items.length >= 3 &&
+                                    video.user_state !== 'watched'
+                                "
                             />
                         </TransitionGroup>
                     </div>
@@ -624,7 +641,10 @@ const openLead = () => {
 
 @media (min-width: 80rem) {
     .c-grid {
-        grid-template-columns: repeat(var(--mk-cols-lg), minmax(0, 1fr));
+        grid-template-columns: repeat(
+            calc(var(--mk-cols-lg) + 1),
+            minmax(0, 1fr)
+        );
     }
 }
 

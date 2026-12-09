@@ -2,10 +2,15 @@
 import { CheckIcon, StarIcon } from '@heroicons/vue/24/solid';
 import { computed } from 'vue';
 import MockThumb from '../MockThumb.vue';
-import { videoUrl } from '../useMockupFeed';
+import { hiResThumb, videoUrl } from '../useMockupFeed';
 import type { MockFeed, MockVideo } from '../useMockupFeed';
 
-const props = defineProps<{ video: MockVideo; feed: MockFeed }>();
+const props = defineProps<{
+    video: MockVideo;
+    feed: MockFeed;
+    /** The day's opening title: full row, image beside its caption. */
+    featured?: boolean;
+}>();
 
 const watched = computed(() => props.video.user_state === 'watched');
 const fav = computed(() => props.feed.isFavourite(props.video));
@@ -36,10 +41,17 @@ const onOpen = (event: MouseEvent) => {
 <template>
     <article
         class="c-card mk-card"
+        :data-featured="featured || undefined"
         :data-watched="watched || undefined"
         :data-selected="selected || undefined"
     >
-        <MockThumb :src="video.thumbnail_url" alt="" class="c-thumb">
+        <MockThumb
+            :key="featured ? 'feature' : 'frame'"
+            :src="featured ? hiResThumb(video) : video.thumbnail_url"
+            :fallback="video.thumbnail_url"
+            alt=""
+            class="c-thumb"
+        >
             <span v-if="selected" class="c-sel" aria-hidden="true">
                 <CheckIcon class="size-4" />
             </span>
@@ -82,6 +94,30 @@ const onOpen = (event: MouseEvent) => {
 </template>
 
 <style scoped>
+/* Featured: the day's first title takes the row, caption beside it. */
+@media (min-width: 64rem) {
+    .c-card[data-featured] {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-rows: auto auto 1fr;
+        column-gap: 2.5rem;
+        row-gap: 0.75rem;
+        align-items: start;
+    }
+
+    .c-card[data-featured] .c-thumb {
+        grid-row: 1 / span 3;
+    }
+
+    .c-card[data-featured] .c-title {
+        padding-top: 0.25rem;
+        font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+    }
+}
+
 .c-card {
     position: relative;
     display: flex;
