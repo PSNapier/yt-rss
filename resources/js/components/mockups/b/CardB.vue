@@ -53,16 +53,12 @@ const onOpen = (event: MouseEvent) => {
         <div class="b-frame">
             <MockThumb :src="video.thumbnail_url" alt="" class="b-thumb" />
             <span v-if="watched" class="b-flag">watched</span>
+            <span class="b-chip">{{ age }}</span>
             <span v-if="selected" class="b-flag b-flag-sel">
                 <CheckIcon class="size-3.5" aria-hidden="true" />
                 selected
             </span>
         </div>
-
-        <p class="b-stamp">
-            <time :datetime="video.published_at">{{ stamp }}</time>
-            <span>{{ age }}</span>
-        </p>
 
         <h3 class="b-title">
             <a
@@ -124,6 +120,10 @@ const onOpen = (event: MouseEvent) => {
                 </button>
             </div>
         </div>
+        <p class="b-stamp">
+            <time :datetime="video.published_at">{{ stamp }}</time>
+            <span>{{ video.youtube_video_id }}</span>
+        </p>
     </article>
 </template>
 
@@ -226,7 +226,24 @@ const onOpen = (event: MouseEvent) => {
     left: auto;
 }
 
+.b-chip {
+    position: absolute;
+    right: 0.375rem;
+    bottom: 0.375rem;
+    z-index: 2;
+    padding: 0.0625rem 0.3125rem;
+    background: var(--mk-glass);
+    color: var(--mk-glass-ink);
+    font-family: var(--mk-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
 .b-stamp {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--mk-line);
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
@@ -246,6 +263,7 @@ const onOpen = (event: MouseEvent) => {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     min-height: 2.6em;
+    margin-top: 0.125rem;
     font-family: var(--mk-font-display);
     font-size: 0.9375rem;
     font-weight: 500;
@@ -275,7 +293,6 @@ const onOpen = (event: MouseEvent) => {
     align-items: center;
     gap: 0.5rem;
     min-height: 1.75rem;
-    margin-top: auto;
 }
 
 .b-channel {

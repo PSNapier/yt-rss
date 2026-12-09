@@ -70,7 +70,7 @@ const mostWatched = computed(() => {
             unit: 'watched',
         },
         { key: 'ratio', label: 'ratio', entry: m.ratio, unit: '%' },
-    ];
+    ].filter((row) => row.entry !== null);
 });
 </script>
 
@@ -79,7 +79,7 @@ const mostWatched = computed(() => {
         <div class="b-layout">
             <aside class="b-rail" aria-label="Feed telemetry">
                 <div class="b-rail-head">
-                    <h1>All videos</h1>
+                    <h1 class="mk-ana">All videos</h1>
                     <p>/feed</p>
                 </div>
 
