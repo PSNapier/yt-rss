@@ -360,3 +360,12 @@ const onOpen = (event: MouseEvent) => {
     }
 }
 </style>
+
+<style scoped>
+/* One column on a phone: no row to align with, so no reserved title line. */
+@media (max-width: 39.99rem) {
+    .b-title {
+        min-height: 0;
+    }
+}
+</style>

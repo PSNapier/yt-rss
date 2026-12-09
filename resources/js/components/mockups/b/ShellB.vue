@@ -86,6 +86,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
                         />
                         <span class="flex-1">{{ link.title }}</span>
                     </Link>
+                    <!-- Feed controls, so they stay one tap away deep in the feed. -->
+                    <slot name="drawer" />
                     <p class="b-drawer-label">groups</p>
                     <Link
                         v-for="link in groupLinks"

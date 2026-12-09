@@ -76,6 +76,37 @@ const mostWatched = computed(() => {
 
 <template>
     <ShellB>
+        <template #drawer>
+            <p class="b-drawer-filters-label">filters</p>
+            <div class="b-drawer-filters">
+                <button
+                    v-for="sw in switches"
+                    :key="sw.key"
+                    type="button"
+                    role="switch"
+                    class="b-switch"
+                    :aria-checked="sw.on.value"
+                    @click="sw.on.value = !sw.on.value"
+                >
+                    <span class="b-switch-track" aria-hidden="true"
+                        ><span
+                    /></span>
+                    {{ sw.label }}
+                </button>
+                <button
+                    type="button"
+                    role="switch"
+                    class="b-switch b-switch-danger"
+                    :aria-checked="unsubActive"
+                    @click="toggleUnsub"
+                >
+                    <span class="b-switch-track" aria-hidden="true"
+                        ><span
+                    /></span>
+                    unsubscribe mode
+                </button>
+            </div>
+        </template>
         <div class="b-layout">
             <aside class="b-rail" aria-label="Feed telemetry">
                 <div class="b-rail-head">
@@ -762,5 +793,32 @@ const mostWatched = computed(() => {
     .b-most {
         display: none;
     }
+}
+</style>
+
+<style scoped>
+.b-drawer-filters-label {
+    padding: 1rem 1rem 0.375rem;
+    color: var(--mk-ink-3);
+    font-family: var(--mk-font-mono);
+    font-size: 0.75rem;
+}
+
+.b-drawer-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--mk-line);
+}
+
+.b-drawer-filters .b-switch {
+    min-height: 2.75rem;
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid var(--mk-line);
+    font-size: 0.75rem;
+}
+
+.b-drawer-filters .b-switch:nth-child(odd) {
+    border-right: 1px solid var(--mk-line);
 }
 </style>
