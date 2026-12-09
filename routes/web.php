@@ -8,6 +8,7 @@ use App\Http\Controllers\FeedCapController;
 use App\Http\Controllers\FeedPreferencesController;
 use App\Http\Controllers\GroupFeedController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Mockups\FeedMockupController;
 use App\Http\Controllers\ShortsCategoryFilterController;
 use App\Http\Controllers\ShortsFeedController;
 use App\Http\Controllers\ShortsVisibilityController;
@@ -52,5 +53,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('videos/{youtubeVideoId}/state', [VideoStateController::class, 'store'])->name('videos.state.store');
 });
+
+// Local-only design mockups (see .reference/design-exploration).
+if (app()->isLocal()) {
+    Route::get('mockups/feed', FeedMockupController::class)->name('mockups.feed');
+}
 
 require __DIR__.'/settings.php';
