@@ -41,6 +41,7 @@ export interface MockFeedProps {
     showWatched?: boolean;
     starredOnly?: boolean;
     channelGroupMap?: ChannelGroupMap;
+    watchLog?: import('./useWatchStats').WatchEntry[];
 }
 
 export interface Bucket {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import type { FeedStats } from '@/components/FeedStatsCard.vue';
 import FeedA from '@/components/mockups/a/FeedA.vue';
 import FeedB from '@/components/mockups/b/FeedB.vue';
@@ -12,6 +13,7 @@ import type {
     MockVideo,
 } from '@/components/mockups/useMockupFeed';
 import { useTweaks } from '@/components/mockups/useTweaks';
+import type { WatchEntry } from '@/components/mockups/useWatchStats';
 import type { Axis, Tweaks } from '@/components/mockups/useTweaks';
 import '@/components/mockups/mockups.css';
 import type { ChannelGroupMap } from '@/composables/useUnsubscribeMode';
@@ -27,7 +29,15 @@ const props = defineProps<{
     channelGroupMap?: ChannelGroupMap;
     showWatched?: boolean;
     starredOnly?: boolean;
+    watchLog?: WatchEntry[];
 }>();
+
+// The production page takes its own props only.
+const originalProps = computed(() => {
+    const { watchLog: _log, ...rest } = props;
+
+    return rest;
+});
 
 const page = usePage();
 const { state, set } = useTweaks(page.url.split('?')[1] ?? '');
@@ -55,9 +65,13 @@ const fonts =
         :data-thumb="state.thumb"
     >
         <AppLayout v-if="state.v === 'original'">
-            <VideosFeed v-bind="props" />
+            <VideosFeed v-bind="originalProps" />
         </AppLayout>
-        <FeedA v-else-if="state.v === 'a'" :feed-props="props" />
+        <FeedA
+            v-else-if="state.v === 'a'"
+            :feed-props="props"
+            :stats-mode="state.stats"
+        />
         <FeedB v-else-if="state.v === 'b'" :feed-props="props" />
         <FeedC v-else-if="state.v === 'c'" :feed-props="props" />
         <FeedD v-else :feed-props="props" />

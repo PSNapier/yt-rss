@@ -19,7 +19,10 @@ const open = ref(false);
 const shown = computed<Axis[]>(() =>
     props.state.v === 'original'
         ? ['v', 'theme']
-        : (Object.keys(axes) as Axis[]),
+        : (Object.keys(axes) as Axis[]).filter(
+              // The stats layout only exists in Direction A.
+              (k) => k !== 'stats' || props.state.v === 'a',
+          ),
 );
 
 const copied = ref(false);

@@ -5,15 +5,19 @@ import {
     StarIcon,
     UserMinusIcon,
 } from '@heroicons/vue/24/outline';
+import { usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useInfiniteSentinel, useMockupFeed } from '../useMockupFeed';
 import type { MockFeedProps } from '../useMockupFeed';
-import MockLogo from '../MockLogo.vue';
-import TickNumber from '../TickNumber.vue';
+import { useWatchStats } from '../useWatchStats';
+import StatsA from './StatsA.vue';
 import CardA from './CardA.vue';
 import ShellA from './ShellA.vue';
 
-const props = defineProps<{ feedProps: MockFeedProps }>();
+const props = defineProps<{
+    feedProps: MockFeedProps;
+    statsMode: 'board' | 'strip';
+}>();
 
 const feed = useMockupFeed(props.feedProps);
 const {
@@ -89,8 +93,16 @@ const chips = [
 ];
 
 const stats = () => props.feedProps.stats;
-const watchedCount = computed(
-    () => items.filter((v) => v.user_state === 'watched').length,
+
+const page = usePage();
+const watchStats = useWatchStats(
+    () => props.feedProps.watchLog,
+    items,
+    (id) => (props.feedProps.channelGroupMap?.[id] ?? []).map((g) => g.id),
+    () =>
+        (
+            (page.props.channelGroups as { id: number; name: string }[]) ?? []
+        ).map((g) => ({ id: g.id, name: g.name })),
 );
 </script>
 
@@ -135,9 +147,6 @@ const watchedCount = computed(
         <div class="a-page">
             <header class="a-head">
                 <div class="a-id">
-                    <span class="a-id-mark" aria-hidden="true">
-                        <MockLogo class="size-9" />
-                    </span>
                     <div class="min-w-0">
                         <h1 class="mk-ana">All videos</h1>
                         <p v-if="stats()" class="a-id-sub">
@@ -151,51 +160,13 @@ const watchedCount = computed(
                         />
                     </div>
                 </div>
-                <dl class="a-figs">
-                    <div>
-                        <dt>Showing</dt>
-                        <dd><TickNumber :value="visible.length" /></dd>
-                    </div>
-                    <div>
-                        <dt>Watched</dt>
-                        <dd><TickNumber :value="watchedCount" /></dd>
-                    </div>
-                    <div
-                        v-if="stats()?.most_watched.all_time"
-                        class="a-fig-wide"
-                    >
-                        <dt>Most watched</dt>
-                        <dd>
-                            <span class="a-fig-name">{{
-                                stats()!.most_watched.all_time!.name
-                            }}</span>
-                            <span class="a-fig-unit"
-                                >{{
-                                    stats()!.most_watched.all_time!.count
-                                }}
-                                watched</span
-                            >
-                        </dd>
-                    </div>
-                    <div
-                        v-if="stats()?.most_watched.last_30_days"
-                        class="a-fig-wide"
-                    >
-                        <dt>Last 30 days</dt>
-                        <dd>
-                            <span class="a-fig-name">{{
-                                stats()!.most_watched.last_30_days!.name
-                            }}</span>
-                            <span class="a-fig-unit"
-                                >{{
-                                    stats()!.most_watched.last_30_days!.count
-                                }}
-                                watched</span
-                            >
-                        </dd>
-                    </div>
-                </dl>
             </header>
+
+            <StatsA
+                :stats="watchStats"
+                :feed-stats="stats()"
+                :mode="statsMode"
+            />
 
             <!-- Loading: skeletons in the shape of the cards. -->
             <div
@@ -418,7 +389,7 @@ const watchedCount = computed(
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem 3rem;
-    padding: 1.75rem 0 2.25rem;
+    padding: 1.25rem 0 1rem;
 }
 
 /* Identity row: YouTube's channel header, avatar beside the name. */
@@ -442,7 +413,7 @@ const watchedCount = computed(
 
 .a-head h1 {
     font-family: var(--mk-font-display);
-    font-size: 2.25rem;
+    font-size: 1.875rem;
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -0.035em;
@@ -462,61 +433,6 @@ const watchedCount = computed(
     height: 1rem;
 }
 
-/* Figures: tabular, hairline-separated, real values only. */
-.a-figs {
-    display: flex;
-    flex-wrap: wrap;
-    border: 1px solid var(--mk-line);
-    border-radius: var(--mk-r-card);
-}
-
-.a-figs > div {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.25rem;
-    padding: 0.75rem 1.25rem;
-}
-
-.a-figs > div + div {
-    border-left: 1px solid var(--mk-line);
-}
-
-.a-figs dt {
-    color: var(--mk-ink-3);
-    font-size: 0.75rem;
-}
-
-.a-figs dd {
-    font-size: 1.375rem;
-    font-weight: 650;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-}
-
-.a-fig-wide dd {
-    display: flex;
-    flex-direction: column;
-    font-size: 0.9375rem;
-    letter-spacing: -0.01em;
-}
-
-.a-fig-name {
-    max-width: 11rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.a-fig-unit {
-    color: var(--mk-ink-3);
-    font-size: 0.75rem;
-    font-weight: 450;
-    letter-spacing: 0;
-}
-
 @media (max-width: 47.99rem) {
     .a-id-mark {
         width: 3.5rem;
@@ -525,19 +441,6 @@ const watchedCount = computed(
 
     .a-head h1 {
         font-size: 1.75rem;
-    }
-
-    .a-figs {
-        width: 100%;
-    }
-
-    .a-figs > div {
-        flex: 1;
-        padding: 0.625rem 0.875rem;
-    }
-
-    .a-figs > .a-fig-wide {
-        display: none;
     }
 }
 

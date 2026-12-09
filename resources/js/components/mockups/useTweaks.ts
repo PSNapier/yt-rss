@@ -16,6 +16,7 @@ export const axes = {
     density: ['compact', 'default', 'roomy'],
     shape: ['sharp', 'soft', 'pill'],
     thumb: ['plain', 'grain', 'split'],
+    stats: ['board', 'strip'],
 } as const;
 
 export type Axis = keyof typeof axes;
@@ -31,6 +32,7 @@ export const axisLabels: Record<Axis, string> = {
     density: 'Density',
     shape: 'Card shape',
     thumb: 'Thumbnail',
+    stats: 'Watch stats (A)',
 };
 
 export const optionLabels: Record<string, string> = {
@@ -61,6 +63,8 @@ export const optionLabels: Record<string, string> = {
     plain: 'Plain',
     grain: 'Scanline',
     split: 'Chroma split',
+    board: 'Board',
+    strip: 'Strip',
 };
 
 type DirectionDefaults = Omit<Tweaks, 'v' | 'theme'>;
@@ -74,6 +78,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         density: 'default',
         shape: 'soft',
         thumb: 'plain',
+        stats: 'board',
     },
     a: {
         color: 'cherry',
@@ -82,6 +87,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         density: 'compact',
         shape: 'soft',
         thumb: 'split',
+        stats: 'board',
     },
     b: {
         color: 'cyan',
@@ -90,6 +96,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         density: 'compact',
         shape: 'sharp',
         thumb: 'grain',
+        stats: 'board',
     },
     c: {
         color: 'cherry',
@@ -98,6 +105,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         density: 'roomy',
         shape: 'sharp',
         thumb: 'plain',
+        stats: 'board',
     },
     d: {
         color: 'gold',
@@ -106,6 +114,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         density: 'default',
         shape: 'sharp',
         thumb: 'plain',
+        stats: 'board',
     },
 };
 
@@ -135,6 +144,7 @@ export function readTweaks(search: string): Tweaks {
         density: pick(query, 'density', d.density),
         shape: pick(query, 'shape', d.shape),
         thumb: pick(query, 'thumb', d.thumb),
+        stats: pick(query, 'stats', d.stats),
     };
 }
 
