@@ -71,6 +71,7 @@ const fonts =
             v-else-if="state.v === 'a'"
             :feed-props="props"
             :stats-mode="state.stats"
+            :guide-mode="state.guide"
         />
         <FeedB v-else-if="state.v === 'b'" :feed-props="props" />
         <FeedC v-else-if="state.v === 'c'" :feed-props="props" />

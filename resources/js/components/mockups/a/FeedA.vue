@@ -17,6 +17,7 @@ import ShellA from './ShellA.vue';
 const props = defineProps<{
     feedProps: MockFeedProps;
     statsMode: 'board' | 'strip';
+    guideMode: 'morph' | 'drag';
 }>();
 
 const feed = useMockupFeed(props.feedProps);
@@ -102,7 +103,7 @@ const watchStats = useWatchStats(
 </script>
 
 <template>
-    <ShellA>
+    <ShellA :mode="guideMode">
         <template #bar>
             <p v-if="current" class="a-now" aria-live="polite">
                 {{ current.label }}

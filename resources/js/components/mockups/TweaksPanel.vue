@@ -20,8 +20,8 @@ const shown = computed<Axis[]>(() =>
     props.state.v === 'original'
         ? ['v', 'theme']
         : (Object.keys(axes) as Axis[]).filter(
-              // The stats layout only exists in Direction A.
-              (k) => k !== 'stats' || props.state.v === 'a',
+              // The stats layout and guide toggle only exist in Direction A.
+              (k) => (k !== 'stats' && k !== 'guide') || props.state.v === 'a',
           ),
 );
 

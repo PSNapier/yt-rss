@@ -614,7 +614,7 @@ watch(
 
 .a-cell[data-today] {
     outline: 2px solid var(--mk-ink);
-    outline-offset: 1px;
+    outline-offset: -2px;
 }
 
 .a-heat-key {

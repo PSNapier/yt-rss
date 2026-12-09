@@ -17,6 +17,7 @@ export const axes = {
     shape: ['sharp', 'soft', 'pill'],
     thumb: ['plain', 'grain', 'split', 'soft-split'],
     stats: ['board', 'strip'],
+    guide: ['morph', 'drag'],
 } as const;
 
 export type Axis = keyof typeof axes;
@@ -33,6 +34,7 @@ export const axisLabels: Record<Axis, string> = {
     shape: 'Card shape',
     thumb: 'Thumbnail',
     stats: 'Watch stats (A)',
+    guide: 'Guide toggle (A)',
 };
 
 export const optionLabels: Record<string, string> = {
@@ -66,6 +68,8 @@ export const optionLabels: Record<string, string> = {
     'soft-split': 'Soft split',
     board: 'Board',
     strip: 'Strip',
+    morph: 'Morph chevron',
+    drag: 'Drag to resize',
 };
 
 type DirectionDefaults = Omit<Tweaks, 'v' | 'theme'>;
@@ -80,6 +84,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         shape: 'soft',
         thumb: 'plain',
         stats: 'board',
+        guide: 'morph',
     },
     a: {
         color: 'cherry',
@@ -89,6 +94,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         shape: 'soft',
         thumb: 'soft-split',
         stats: 'board',
+        guide: 'morph',
     },
     b: {
         color: 'cyan',
@@ -98,6 +104,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         shape: 'sharp',
         thumb: 'grain',
         stats: 'board',
+        guide: 'morph',
     },
     c: {
         color: 'cherry',
@@ -107,6 +114,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         shape: 'sharp',
         thumb: 'plain',
         stats: 'board',
+        guide: 'morph',
     },
     d: {
         color: 'gold',
@@ -116,6 +124,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         shape: 'sharp',
         thumb: 'plain',
         stats: 'board',
+        guide: 'morph',
     },
 };
 
@@ -146,6 +155,7 @@ export function readTweaks(search: string): Tweaks {
         shape: pick(query, 'shape', d.shape),
         thumb: pick(query, 'thumb', d.thumb),
         stats: pick(query, 'stats', d.stats),
+        guide: pick(query, 'guide', d.guide),
     };
 }
 
