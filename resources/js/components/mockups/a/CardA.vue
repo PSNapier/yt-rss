@@ -55,10 +55,10 @@ const run = (fn: () => void) => {
         :data-watched="watched || undefined"
         :data-fav="fav || undefined"
         :data-selected="selected || undefined"
+        :data-menu="menuOpen || undefined"
     >
         <MockThumb :src="video.thumbnail_url" :alt="''" class="a-thumb">
             <span v-if="watched" class="a-progress" aria-hidden="true" />
-            <span v-if="watched" class="a-badge">Watched</span>
             <span v-if="selected" class="a-check" aria-hidden="true">
                 <CheckIcon class="size-4" />
             </span>
@@ -163,6 +163,12 @@ const run = (fn: () => void) => {
 </template>
 
 <style scoped>
+/* The staggered entrance gives each card its own stacking context, so the
+   card holding an open menu has to rise above its neighbours. */
+.a-card[data-menu] {
+    z-index: 30;
+}
+
 .a-card {
     position: relative;
     display: flex;
@@ -196,7 +202,13 @@ const run = (fn: () => void) => {
 }
 
 .a-card[data-watched] .a-thumb > img {
-    opacity: 0.55;
+    opacity: 0.7;
+}
+
+/* Watched reads from the resume bar alone, as on YouTube. The title steps
+   back one ink level so unwatched titles lead the scan. */
+.a-card[data-watched] .a-title {
+    color: var(--mk-ink-2);
 }
 
 .a-card[data-fav] .a-thumb {
@@ -232,19 +244,6 @@ const run = (fn: () => void) => {
     from {
         transform: scaleX(0);
     }
-}
-
-.a-badge {
-    position: absolute;
-    right: 0.5rem;
-    bottom: 0.75rem;
-    z-index: 2;
-    padding: 0.125rem 0.375rem;
-    border-radius: 0.25rem;
-    background: var(--mk-glass);
-    color: var(--mk-glass-ink);
-    font-size: 0.75rem;
-    font-weight: 600;
 }
 
 .a-check {
