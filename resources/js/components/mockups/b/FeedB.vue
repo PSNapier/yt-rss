@@ -219,13 +219,13 @@ const mostWatched = computed(() => {
                     :key="bucket.id"
                     class="b-bucket"
                 >
-                    <h2 class="b-bucket-head">
-                        <span>{{ bucket.label }}</span>
+                    <div class="b-bucket-head">
+                        <h2>{{ bucket.label }}</h2>
                         <span class="b-rule" aria-hidden="true" />
-                        <span class="b-bucket-n">{{
-                            bucket.items.length
-                        }}</span>
-                    </h2>
+                        <span class="b-bucket-n"
+                            >{{ bucket.items.length }} videos</span
+                        >
+                    </div>
                     <TransitionGroup
                         tag="div"
                         name="b-cell"
@@ -329,7 +329,16 @@ const mostWatched = computed(() => {
     border-bottom: 1px solid var(--mk-line);
 }
 
+.b-bucket-head h2 {
+    font-size: inherit;
+    font-weight: inherit;
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+}
+
 .b-rail-head h1 {
+    text-wrap: balance;
     font-family: var(--mk-font-display);
     font-size: 1.5rem;
     font-weight: 600;
@@ -675,7 +684,7 @@ const mostWatched = computed(() => {
 }
 
 .b-dock p {
-    margin-right: auto;
+    margin-right: 0.5rem;
     font-family: var(--mk-font-mono);
     font-size: 0.8125rem;
 }
