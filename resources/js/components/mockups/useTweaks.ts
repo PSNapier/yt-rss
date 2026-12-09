@@ -15,7 +15,7 @@ export const axes = {
     motion: ['off', 'subtle', 'lively'],
     density: ['compact', 'default', 'roomy'],
     shape: ['sharp', 'soft', 'pill'],
-    thumb: ['plain', 'grain', 'split'],
+    thumb: ['plain', 'grain', 'split', 'soft-split'],
     stats: ['board', 'strip'],
 } as const;
 
@@ -63,6 +63,7 @@ export const optionLabels: Record<string, string> = {
     plain: 'Plain',
     grain: 'Scanline',
     split: 'Chroma split',
+    'soft-split': 'Soft split',
     board: 'Board',
     strip: 'Strip',
 };
@@ -86,7 +87,7 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
         motion: 'lively',
         density: 'compact',
         shape: 'soft',
-        thumb: 'split',
+        thumb: 'soft-split',
         stats: 'board',
     },
     b: {

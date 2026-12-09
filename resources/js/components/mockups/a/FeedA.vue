@@ -69,11 +69,6 @@ onUnmounted(() => bucketObserver?.disconnect());
 const sentinel = ref<HTMLElement | null>(null);
 useInfiniteSentinel(sentinel, feed.loadMore);
 
-const menuId = ref<string | null>(null);
-const closeMenu = () => (menuId.value = null);
-onMounted(() => document.addEventListener('click', closeMenu));
-onUnmounted(() => document.removeEventListener('click', closeMenu));
-
 const confirming = ref(false);
 const removeSelected = () => {
     if (!confirming.value) {
@@ -229,8 +224,6 @@ const watchStats = useWatchStats(
                         :key="video.youtube_video_id"
                         :video="video"
                         :feed="feed"
-                        :menu-open="menuId === video.youtube_video_id"
-                        @menu="(id) => (menuId = id)"
                     />
                 </TransitionGroup>
             </section>

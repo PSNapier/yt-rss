@@ -176,7 +176,8 @@ body {
     display: none;
 }
 
-.mk[data-thumb='split'] .mk-split {
+.mk[data-thumb='split'] .mk-split,
+.mk[data-thumb='soft-split'] .mk-split {
     position: absolute;
     inset: 0;
     z-index: 1;
@@ -217,6 +218,23 @@ body {
 .mk[data-thumb='split'] .mk-card:hover .mk-split-b,
 .mk[data-thumb='split'] .mk-card:focus-visible .mk-split-b {
     transform: translateX(6px);
+}
+
+/* Soft split: half the offset, under half the strength. A shimmer, not a
+   glitch. */
+.mk[data-thumb='soft-split'] .mk-card:hover .mk-split,
+.mk[data-thumb='soft-split'] .mk-card:focus-within .mk-split {
+    opacity: 0.4;
+}
+
+.mk[data-thumb='soft-split'] .mk-card:hover .mk-split-r,
+.mk[data-thumb='soft-split'] .mk-card:focus-within .mk-split-r {
+    transform: translateX(-2px);
+}
+
+.mk[data-thumb='soft-split'] .mk-card:hover .mk-split-b,
+.mk[data-thumb='soft-split'] .mk-card:focus-within .mk-split-b {
+    transform: translateX(2px);
 }
 
 /* Colour axis: anaglyph display heads, red and blue channel offsets. */

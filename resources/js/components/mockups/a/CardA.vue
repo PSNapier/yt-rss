@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import {
     CheckIcon,
-    EllipsisVerticalIcon,
     EyeIcon,
-    EyeSlashIcon,
     NoSymbolIcon,
     StarIcon,
 } from '@heroicons/vue/24/outline';
-import { StarIcon as StarSolid } from '@heroicons/vue/24/solid';
+import {
+    CheckCircleIcon as CheckSolid,
+    StarIcon as StarSolid,
+} from '@heroicons/vue/24/solid';
 import { computed } from 'vue';
 import MockThumb from '../MockThumb.vue';
 import { videoUrl } from '../useMockupFeed';
@@ -17,10 +18,7 @@ import { relativeAge } from '@/lib/relativeAge';
 const props = defineProps<{
     video: MockVideo;
     feed: MockFeed;
-    menuOpen: boolean;
 }>();
-
-const emit = defineEmits<{ (e: 'menu', id: string | null): void }>();
 
 const watched = computed(() => props.video.user_state === 'watched');
 const fav = computed(() => props.feed.isFavourite(props.video));
@@ -42,11 +40,6 @@ const onOpen = (event: MouseEvent) => {
         props.feed.toggleWatched(props.video);
     }
 };
-
-const run = (fn: () => void) => {
-    fn();
-    emit('menu', null);
-};
 </script>
 
 <template>
@@ -55,7 +48,6 @@ const run = (fn: () => void) => {
         :data-watched="watched || undefined"
         :data-fav="fav || undefined"
         :data-selected="selected || undefined"
-        :data-menu="menuOpen || undefined"
     >
         <MockThumb :src="video.thumbnail_url" :alt="''" class="a-thumb">
             <span v-if="watched" class="a-progress" aria-hidden="true" />
@@ -99,76 +91,66 @@ const run = (fn: () => void) => {
                         aria-label="Starred channel"
                     />
                 </p>
-                <p class="a-age">
-                    <time :datetime="video.published_at">{{ age }}</time>
-                </p>
-            </div>
-
-            <div v-if="!feed.unsubActive.value" class="a-menu-wrap">
-                <button
-                    type="button"
-                    class="a-menu-btn"
-                    aria-label="Video actions"
-                    aria-haspopup="menu"
-                    :aria-expanded="menuOpen"
-                    @click.stop="
-                        emit('menu', menuOpen ? null : video.youtube_video_id)
-                    "
-                >
-                    <EllipsisVerticalIcon class="size-5" aria-hidden="true" />
-                </button>
-                <Transition name="a-pop">
-                    <div v-if="menuOpen" class="a-menu" role="menu" @click.stop>
+                <div class="a-foot">
+                    <p class="a-age">
+                        <time :datetime="video.published_at">{{ age }}</time>
+                    </p>
+                    <!-- Actions stay on the card: one tap each, no menu. -->
+                    <div
+                        v-if="!feed.unsubActive.value"
+                        class="a-acts"
+                        role="group"
+                        :aria-label="`Actions for ${video.title}`"
+                    >
                         <button
                             type="button"
-                            role="menuitem"
-                            @click="run(() => feed.toggleWatched(video))"
-                        >
-                            <component
-                                :is="watched ? EyeSlashIcon : EyeIcon"
-                                class="size-5"
-                                aria-hidden="true"
-                            />
-                            {{
+                            class="a-act a-act-watch"
+                            :aria-pressed="watched"
+                            :title="
                                 watched
                                     ? 'Mark as unwatched'
                                     : 'Mark as watched'
-                            }}
+                            "
+                            @click="feed.toggleWatched(video)"
+                        >
+                            <component
+                                :is="watched ? CheckSolid : EyeIcon"
+                                class="size-5"
+                                aria-hidden="true"
+                            />
+                            <span class="sr-only">Watched</span>
                         </button>
                         <button
                             type="button"
-                            role="menuitem"
-                            @click="run(() => feed.toggleFavourite(video))"
+                            class="a-act a-act-star"
+                            :aria-pressed="fav"
+                            :title="fav ? 'Unstar channel' : 'Star channel'"
+                            @click="feed.toggleFavourite(video)"
                         >
                             <component
                                 :is="fav ? StarSolid : StarIcon"
                                 class="size-5"
                                 aria-hidden="true"
                             />
-                            {{ fav ? 'Unstar channel' : 'Star channel' }}
+                            <span class="sr-only">Star channel</span>
                         </button>
                         <button
                             type="button"
-                            role="menuitem"
-                            @click="run(() => feed.hide(video))"
+                            class="a-act"
+                            title="Hide video"
+                            @click="feed.hide(video)"
                         >
                             <NoSymbolIcon class="size-5" aria-hidden="true" />
-                            Hide video
+                            <span class="sr-only">Hide video</span>
                         </button>
                     </div>
-                </Transition>
+                </div>
             </div>
         </div>
     </article>
 </template>
 
 <style scoped>
-/* The staggered entrance gives each card its own stacking context, so the
-   card holding an open menu has to rise above its neighbours. */
-.a-card[data-menu] {
-    z-index: 30;
-}
-
 .a-card {
     position: relative;
     display: flex;
@@ -336,88 +318,73 @@ const run = (fn: () => void) => {
     color: var(--mk-fav);
 }
 
-.a-menu-wrap {
-    position: relative;
-    z-index: 2;
-    margin: -0.25rem -0.5rem 0 0;
+.a-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
 }
 
-.a-menu-btn {
+.a-acts {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    /* Buttons keep their full hit area without pushing the age line down. */
+    margin: -0.5rem -0.375rem -0.5rem 0;
+}
+
+.a-act {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 999px;
-    color: var(--mk-ink-2);
-    opacity: 0;
+    color: var(--mk-ink-3);
     transition:
-        opacity var(--mk-dur-micro) var(--mk-ease-out),
-        background-color var(--mk-dur-micro) var(--mk-ease-out);
+        background-color var(--mk-dur-micro) var(--mk-ease-out),
+        color var(--mk-dur-micro) var(--mk-ease-out);
 }
 
-.a-card:hover .a-menu-btn,
-.a-menu-btn:focus-visible,
-.a-menu-btn[aria-expanded='true'] {
-    opacity: 1;
-}
-
+/* Touch: full 44px targets, always at full strength. */
 @media (pointer: coarse) {
-    .a-menu-btn {
-        opacity: 1;
+    .a-act {
+        width: 2.75rem;
+        height: 2.75rem;
+        color: var(--mk-ink-2);
     }
 }
 
-.a-menu-btn:hover {
+.a-card:hover .a-act {
+    color: var(--mk-ink-2);
+}
+
+.a-act:hover {
     background: var(--mk-surface-2);
     color: var(--mk-ink);
 }
 
-.a-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    z-index: 20;
-    display: flex;
-    min-width: 13rem;
-    flex-direction: column;
-    padding: 0.375rem 0;
-    border: 1px solid var(--mk-line);
-    border-radius: 0.75rem;
-    background: var(--mk-surface);
-    box-shadow: 0 16px 32px -12px var(--mk-shadow);
+.a-act:active svg {
+    transform: scale(0.85);
 }
 
-.a-menu button {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2.5rem;
-    padding: 0 1rem;
-    font-size: 0.875rem;
-    text-align: left;
+.a-act-watch[aria-pressed='true'] {
+    color: var(--mk-signal);
 }
 
-.a-menu button:hover {
-    background: var(--mk-surface-2);
+.a-act-star[aria-pressed='true'] {
+    color: var(--mk-fav);
 }
 
-.a-pop-enter-active {
-    transition:
-        opacity var(--mk-dur-short) var(--mk-ease-out),
-        transform var(--mk-dur-short) var(--mk-ease-out);
+/* The press that feeds the stats gets a small pop. */
+.a-act[aria-pressed='true'] svg {
+    animation: a-pop var(--mk-dur-long) var(--mk-ease-out);
 }
 
-.a-pop-leave-active {
-    transition:
-        opacity var(--mk-dur-micro) var(--mk-ease-in),
-        transform var(--mk-dur-micro) var(--mk-ease-in);
-}
-
-.a-pop-enter-from,
-.a-pop-leave-to {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+@keyframes a-pop {
+    40% {
+        transform: scale(1.3);
+    }
 }
 </style>
 
