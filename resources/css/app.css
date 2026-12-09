@@ -420,6 +420,10 @@
 :root:not(.dark) .mk[data-dir='d'][data-color='gold'] {
     --mk-signal-2: oklch(0.86 0.16 92);
 }
+.mk[data-dir='d'][data-color='anaglyph'] {
+    --mk-block: var(--mk-surface);
+    --mk-block-ink: var(--mk-ink);
+}
 :root:not(.dark) .mk[data-dir='d'][data-color='cyan'] {
     --mk-signal-2: oklch(0.84 0.12 205);
 }

@@ -551,3 +551,13 @@ const toggleUnsub = () => {
     }
 }
 </style>
+
+<style scoped>
+/* Anaglyph: no colour flood. The hero's slab shadow splits into the red and
+   blue channels of a pair of 3D glasses instead. */
+.mk[data-color='anaglyph'] .d-hero {
+    box-shadow:
+        -7px 7px 0 var(--mk-ana-r),
+        7px 7px 0 var(--mk-ana-b);
+}
+</style>

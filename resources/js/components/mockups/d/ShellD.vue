@@ -454,3 +454,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
     min-width: 0;
 }
 </style>
+
+<style scoped>
+.mk[data-color='anaglyph'] .d-brand-block {
+    box-shadow:
+        -5px 5px 0 var(--mk-ana-r),
+        5px 5px 0 var(--mk-ana-b);
+}
+</style>
