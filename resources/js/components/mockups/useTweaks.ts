@@ -1,4 +1,5 @@
-import { onMounted, reactive, watch } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { onMounted, onUnmounted, reactive, watch } from 'vue';
 
 /**
  * Tweaks panel state, mirrored to the URL query so any combination is a
@@ -177,8 +178,14 @@ export function useTweaks(initialSearch: string) {
     };
 
     watch(state, sync, { deep: true, immediate: true });
-    // Inertia writes its own URL on boot, so write ours again once mounted.
-    onMounted(() => window.setTimeout(sync, 0));
+    // Inertia writes its own URL on boot and after each visit, so write ours
+    // again whenever it settles.
+    let stop: (() => void) | null = null;
+    onMounted(() => {
+        window.setTimeout(sync, 0);
+        stop = router.on('navigate', () => window.setTimeout(sync, 0));
+    });
+    onUnmounted(() => stop?.());
 
     return { state, set };
 }

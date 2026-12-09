@@ -114,9 +114,7 @@ const stats = () => props.feedProps.stats;
                             <strong>{{
                                 stats()!.most_watched.last_30_days!.name
                             }}</strong>
-                            {{
-                                stats()!.most_watched.last_30_days!.count
-                            }}
+                            {{ stats()!.most_watched.last_30_days!.count }}
                             watched
                         </dd>
                     </div>
@@ -216,9 +214,7 @@ const stats = () => props.feedProps.stats;
             >
                 <p>
                     <strong>{{ unsubSelected.size }}</strong>
-                    {{
-                        unsubSelected.size === 1 ? 'channel' : 'channels'
-                    }}
+                    {{ unsubSelected.size === 1 ? 'channel' : 'channels' }}
                     selected
                 </p>
                 <button

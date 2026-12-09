@@ -3,7 +3,7 @@ import {
     AdjustmentsHorizontalIcon,
     XMarkIcon,
 } from '@heroicons/vue/24/outline';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { axes, axisLabels, optionLabels } from './useTweaks';
 import type { Axis, Tweaks } from './useTweaks';
 
@@ -12,12 +12,8 @@ const emit = defineEmits<{
     (e: 'set', key: Axis, value: string): void;
 }>();
 
+// Starts tucked away so it never covers the design on first look.
 const open = ref(false);
-
-// Open by default on desktop, tucked away on phones.
-onMounted(() => {
-    open.value = window.innerWidth >= 1024;
-});
 
 // Original renders the production page, so only version and theme apply.
 const shown = computed<Axis[]>(() =>
