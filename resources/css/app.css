@@ -257,6 +257,7 @@
     --mk-scan: oklch(0.1 0.01 250 / 0.22);
     --mk-glass: oklch(0.12 0.005 20 / 0.62);
     --mk-glass-ink: oklch(0.98 0.003 20);
+    --mk-letterbox: oklch(0.06 0.003 60);
 
     /* Direction A, dark (default) */
     --mk-bg: oklch(0.16 0.004 20);
