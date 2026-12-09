@@ -383,7 +383,7 @@
     --mk-ink-3: oklch(0.7 0.01 95);
     --mk-line: oklch(0.97 0.006 95);
     --mk-line-strong: oklch(0.97 0.006 95);
-    --mk-shadow: oklch(0.06 0.01 270);
+    --mk-shadow: oklch(0.97 0.006 95);
     --mk-block: var(--mk-signal-2);
     --mk-block-ink: oklch(0.16 0.012 270);
 }
