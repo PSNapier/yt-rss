@@ -146,10 +146,10 @@ const toggleUnsub = () => {
                 :key="bucket.id"
                 class="d-bucket"
             >
-                <h2 class="d-bucket-head">
-                    <span>{{ bucket.label }}</span>
+                <div class="d-bucket-head">
+                    <h2>{{ bucket.label }}</h2>
                     <span class="d-count">{{ bucket.items.length }}</span>
-                </h2>
+                </div>
                 <TransitionGroup
                     tag="div"
                     name="d-card"
@@ -390,6 +390,16 @@ const toggleUnsub = () => {
     text-transform: uppercase;
     overflow-wrap: break-word;
     min-width: 0;
+}
+
+.d-bucket-head h2 {
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+}
+
+.d-hero h1 {
+    text-wrap: balance;
 }
 
 .d-count {

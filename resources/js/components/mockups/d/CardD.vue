@@ -260,10 +260,31 @@ const onOpen = (event: MouseEvent) => {
 }
 
 .d-acts {
-    position: relative;
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
     z-index: 2;
     display: flex;
     gap: 0.5rem;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+        opacity var(--mk-dur-short) var(--mk-ease-out),
+        transform var(--mk-dur-short) var(--mk-ease-out);
+}
+
+/* Keys appear with the lift, so a resting grid is images and titles only. */
+.d-card:hover .d-acts,
+.d-card:focus-within .d-acts {
+    opacity: 1;
+    transform: none;
+}
+
+@media (pointer: coarse) {
+    .d-acts {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 .d-acts button {

@@ -398,6 +398,7 @@
     --mk-line: oklch(0.16 0.012 270);
     --mk-line-strong: oklch(0.16 0.012 270);
     --mk-shadow: oklch(0.16 0.012 270);
+    --mk-fav: oklch(0.86 0.16 92);
 }
 
 /* Colour axis. Cherry is always the primary signal. */
