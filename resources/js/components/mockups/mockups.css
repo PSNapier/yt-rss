@@ -204,17 +204,17 @@ body {
 
 .mk[data-thumb='split'] .mk-card:hover .mk-split,
 .mk[data-thumb='split'] .mk-card:focus-visible .mk-split {
-    opacity: 0.55;
+    opacity: 0.8;
 }
 
 .mk[data-thumb='split'] .mk-card:hover .mk-split-r,
 .mk[data-thumb='split'] .mk-card:focus-visible .mk-split-r {
-    transform: translateX(-4px);
+    transform: translateX(-6px);
 }
 
 .mk[data-thumb='split'] .mk-card:hover .mk-split-b,
 .mk[data-thumb='split'] .mk-card:focus-visible .mk-split-b {
-    transform: translateX(4px);
+    transform: translateX(6px);
 }
 
 /* Colour axis: anaglyph display heads, red and blue channel offsets. */

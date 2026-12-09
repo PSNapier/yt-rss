@@ -193,11 +193,6 @@ const run = (fn: () => void) => {
 
 .a-thumb {
     aspect-ratio: 16 / 9;
-    transition: transform var(--mk-dur-short) var(--mk-ease-out);
-}
-
-.a-card:hover .a-thumb {
-    transform: translateY(var(--mk-lift));
 }
 
 .a-card[data-watched] .a-thumb > img {

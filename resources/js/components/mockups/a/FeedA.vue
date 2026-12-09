@@ -5,9 +5,11 @@ import {
     StarIcon,
     UserMinusIcon,
 } from '@heroicons/vue/24/outline';
-import { onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useInfiniteSentinel, useMockupFeed } from '../useMockupFeed';
 import type { MockFeedProps } from '../useMockupFeed';
+import MockLogo from '../MockLogo.vue';
+import TickNumber from '../TickNumber.vue';
 import CardA from './CardA.vue';
 import ShellA from './ShellA.vue';
 
@@ -18,6 +20,7 @@ const {
     buckets,
     loaded,
     items,
+    visible,
     loadingMore,
     capOn,
     starredOnly,
@@ -53,6 +56,9 @@ const chips = [
 ];
 
 const stats = () => props.feedProps.stats;
+const watchedCount = computed(
+    () => items.filter((v) => v.user_state === 'watched').length,
+);
 </script>
 
 <template>
@@ -90,47 +96,67 @@ const stats = () => props.feedProps.stats;
             </div>
 
             <header class="a-head">
-                <h1 class="mk-ana">All videos</h1>
-                <dl v-if="stats()" class="a-stats">
-                    <div>
-                        <dt>Channels</dt>
-                        <dd>
-                            <strong>{{ stats()!.channel_count }}</strong>
+                <div class="a-id">
+                    <span class="a-id-mark" aria-hidden="true">
+                        <MockLogo class="size-9" />
+                    </span>
+                    <div class="min-w-0">
+                        <h1 class="mk-ana">All videos</h1>
+                        <p v-if="stats()" class="a-id-sub">
+                            {{ stats()!.channel_count }} channels,
                             {{ stats()!.starred_count }} starred
-                        </dd>
+                        </p>
+                        <p
+                            v-else
+                            class="a-id-sub a-sub-skel mk-skel"
+                            aria-hidden="true"
+                        />
                     </div>
-                    <div v-if="stats()!.most_watched.all_time">
+                </div>
+                <dl class="a-figs">
+                    <div>
+                        <dt>Showing</dt>
+                        <dd><TickNumber :value="visible.length" /></dd>
+                    </div>
+                    <div>
+                        <dt>Watched</dt>
+                        <dd><TickNumber :value="watchedCount" /></dd>
+                    </div>
+                    <div
+                        v-if="stats()?.most_watched.all_time"
+                        class="a-fig-wide"
+                    >
                         <dt>Most watched</dt>
                         <dd>
-                            <strong>{{
+                            <span class="a-fig-name">{{
                                 stats()!.most_watched.all_time!.name
-                            }}</strong>
-                            {{ stats()!.most_watched.all_time!.count }} watched
+                            }}</span>
+                            <span class="a-fig-unit"
+                                >{{
+                                    stats()!.most_watched.all_time!.count
+                                }}
+                                watched</span
+                            >
                         </dd>
                     </div>
-                    <div v-if="stats()!.most_watched.last_30_days">
+                    <div
+                        v-if="stats()?.most_watched.last_30_days"
+                        class="a-fig-wide"
+                    >
                         <dt>Last 30 days</dt>
                         <dd>
-                            <strong>{{
+                            <span class="a-fig-name">{{
                                 stats()!.most_watched.last_30_days!.name
-                            }}</strong>
-                            {{ stats()!.most_watched.last_30_days!.count }}
-                            watched
-                        </dd>
-                    </div>
-                    <div v-if="stats()!.most_watched.ratio">
-                        <dt>Watch ratio</dt>
-                        <dd>
-                            <strong>{{
-                                stats()!.most_watched.ratio!.name
-                            }}</strong>
-                            {{ stats()!.most_watched.ratio!.count }}% of videos
+                            }}</span>
+                            <span class="a-fig-unit"
+                                >{{
+                                    stats()!.most_watched.last_30_days!.count
+                                }}
+                                watched</span
+                            >
                         </dd>
                     </div>
                 </dl>
-                <div v-else class="a-stats" aria-hidden="true">
-                    <div v-for="n in 4" :key="n" class="a-stat-skel mk-skel" />
-                </div>
             </header>
 
             <!-- Loading: skeletons in the shape of the cards. -->
@@ -332,9 +358,29 @@ const stats = () => props.feedProps.stats;
 .a-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 1rem 3rem;
-    padding: 1.5rem 0 2rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    padding: 1.75rem 0 2.25rem;
+}
+
+/* Identity row: YouTube's channel header, avatar beside the name. */
+.a-id {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.a-id-mark {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 999px;
+    background: var(--mk-surface-2);
 }
 
 .a-head h1 {
@@ -348,47 +394,94 @@ const stats = () => props.feedProps.stats;
     min-width: 0;
 }
 
-.a-stats {
+.a-id-sub {
+    margin-top: 0.375rem;
+    color: var(--mk-ink-2);
+    font-size: 0.875rem;
+}
+
+.a-sub-skel {
+    width: 9rem;
+    height: 1rem;
+}
+
+/* Figures: tabular, hairline-separated, real values only. */
+.a-figs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem 2rem;
+    border: 1px solid var(--mk-line);
+    border-radius: var(--mk-r-card);
 }
 
-.a-stats > div {
+.a-figs > div {
     display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
     min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.75rem 1.25rem;
 }
 
-.a-stats dt {
+.a-figs > div + div {
+    border-left: 1px solid var(--mk-line);
+}
+
+.a-figs dt {
     color: var(--mk-ink-3);
     font-size: 0.75rem;
 }
 
-.a-stats dd {
-    display: flex;
-    align-items: baseline;
-    gap: 0.375rem;
-    color: var(--mk-ink-2);
-    font-size: 0.8125rem;
+.a-figs dd {
+    font-size: 1.375rem;
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
+}
+
+.a-fig-wide dd {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+}
+
+.a-fig-name {
+    max-width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.a-stats strong {
-    max-width: 12rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: var(--mk-ink);
-    font-size: 0.9375rem;
-    font-weight: 600;
+.a-fig-unit {
+    color: var(--mk-ink-3);
+    font-size: 0.75rem;
+    font-weight: 450;
+    letter-spacing: 0;
 }
 
-.a-stat-skel {
-    width: 8rem;
-    height: 2.25rem;
-    border-radius: 0.375rem;
+@media (max-width: 47.99rem) {
+    .a-id-mark {
+        width: 3.5rem;
+        height: 3.5rem;
+    }
+
+    .a-head h1 {
+        font-size: 1.75rem;
+    }
+
+    .a-figs {
+        width: 100%;
+    }
+
+    .a-figs > div {
+        flex: 1;
+        padding: 0.625rem 0.875rem;
+    }
+
+    .a-figs > .a-fig-wide {
+        display: none;
+    }
 }
 
 .a-bucket + .a-bucket {
