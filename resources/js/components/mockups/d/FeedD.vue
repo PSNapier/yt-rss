@@ -487,3 +487,57 @@ const toggleUnsub = () => {
     transform: translateY(150%);
 }
 </style>
+
+<style scoped>
+/* Phone: the hero block shrinks to a head and one row of stickers so the
+   first card starts inside the first screen. */
+@media (max-width: 47.99rem) {
+    .d-hero {
+        gap: 0.875rem;
+        padding: 1rem 1rem 1.25rem;
+        box-shadow: 5px 5px 0 var(--mk-shadow);
+    }
+
+    .d-hero h1 {
+        font-size: 2.5rem;
+    }
+
+    .d-stickers {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+        width: 100%;
+    }
+
+    .d-sticker {
+        min-width: 0;
+        flex: 1;
+        padding: 0.375rem 0.5rem 0.5rem;
+    }
+
+    .d-sticker dt {
+        font-size: 0.75rem;
+    }
+
+    .d-sticker dd {
+        font-size: 1.5rem;
+    }
+
+    .d-stickers > .d-sticker-wide {
+        display: none;
+    }
+
+    .d-toggles {
+        margin-top: 1.25rem;
+    }
+
+    .d-toggle {
+        height: 2.75rem;
+        padding: 0 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    .d-bucket {
+        padding-top: 1.5rem;
+    }
+}
+</style>

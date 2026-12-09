@@ -146,7 +146,7 @@ const onOpen = (event: MouseEvent) => {
 }
 
 .d-card[data-fav] {
-    background: var(--mk-block);
+    background: var(--mk-fav);
     color: var(--mk-block-ink);
 }
 
