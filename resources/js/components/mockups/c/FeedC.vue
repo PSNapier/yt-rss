@@ -171,54 +171,63 @@ const openLead = () => {
             </div>
 
             <template v-else>
-                <section v-if="lead" class="c-lead" aria-label="Newest unseen">
-                    <a
-                        :href="videoUrl(lead)"
-                        target="_blank"
-                        rel="noopener"
-                        class="c-letterbox mk-card"
-                        :aria-label="lead.title"
-                        @click="openLead"
+                <Transition name="c-lead" mode="out-in">
+                    <section
+                        v-if="lead"
+                        :key="lead.youtube_video_id"
+                        class="c-lead"
+                        aria-label="Newest unseen"
                     >
-                        <MockThumb
-                            :key="lead.youtube_video_id"
-                            :src="hiResThumb(lead)"
-                            :fallback="lead.thumbnail_url"
-                            alt=""
-                            eager
-                            class="c-lead-img"
-                        />
-                    </a>
-                    <div class="c-lead-cap">
-                        <h2 class="c-lead-title mk-ana">{{ lead.title }}</h2>
-                        <div class="c-lead-side">
-                            <p class="c-lead-meta">
-                                <strong>{{ lead.channel.name }}</strong>
-                                <time :datetime="lead.published_at">{{
-                                    leadDate
-                                }}</time>
-                            </p>
-                            <div class="c-lead-acts">
-                                <a
-                                    :href="videoUrl(lead)"
-                                    target="_blank"
-                                    rel="noopener"
-                                    class="c-btn c-btn-go"
-                                    @click="openLead"
-                                >
-                                    Watch on YouTube
-                                </a>
-                                <button
-                                    type="button"
-                                    class="c-btn"
-                                    @click="feed.toggleWatched(lead)"
-                                >
-                                    Mark seen
-                                </button>
+                        <a
+                            :href="videoUrl(lead)"
+                            target="_blank"
+                            rel="noopener"
+                            class="c-letterbox mk-card"
+                            :aria-label="lead.title"
+                            @click="openLead"
+                        >
+                            <MockThumb
+                                :key="lead.youtube_video_id"
+                                :src="hiResThumb(lead)"
+                                :fallback="lead.thumbnail_url"
+                                alt=""
+                                eager
+                                class="c-lead-img"
+                            />
+                        </a>
+                        <div class="c-lead-cap">
+                            <h2 class="c-lead-title mk-ana">
+                                {{ lead.title }}
+                            </h2>
+                            <div class="c-lead-side">
+                                <p class="c-lead-meta">
+                                    <strong>{{ lead.channel.name }}</strong>
+                                    <time :datetime="lead.published_at">{{
+                                        leadDate
+                                    }}</time>
+                                </p>
+                                <div class="c-lead-acts">
+                                    <a
+                                        :href="videoUrl(lead)"
+                                        target="_blank"
+                                        rel="noopener"
+                                        class="c-btn c-btn-go"
+                                        @click="openLead"
+                                    >
+                                        Watch on YouTube
+                                    </a>
+                                    <button
+                                        type="button"
+                                        class="c-btn"
+                                        @click="feed.toggleWatched(lead)"
+                                    >
+                                        Mark seen
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </section>
+                    </section>
+                </Transition>
 
                 <div
                     class="c-filters"
@@ -749,5 +758,38 @@ const openLead = () => {
 .c-head h1,
 .c-bucket-head {
     text-wrap: balance;
+}
+</style>
+
+<style scoped>
+/* Long YouTube titles cap at three lines so the caption keeps its place. */
+.c-lead-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+/* Marking the lead seen: the frame dims out and the next title rises in. */
+.c-lead-leave-active {
+    transition:
+        opacity var(--mk-dur-short) var(--mk-ease-in),
+        transform var(--mk-dur-short) var(--mk-ease-in);
+}
+
+.c-lead-enter-active {
+    transition:
+        opacity var(--mk-dur-long) var(--mk-ease-out),
+        transform var(--mk-dur-long) var(--mk-ease-out);
+}
+
+.c-lead-leave-to {
+    opacity: 0;
+    transform: scale(0.985);
+}
+
+.c-lead-enter-from {
+    opacity: 0;
+    transform: translateY(12px);
 }
 </style>
