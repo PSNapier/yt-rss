@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
     Bars3Icon,
+    ChevronDoubleLeftIcon,
     Cog6ToothIcon,
     PlusIcon,
     XMarkIcon,
@@ -13,7 +14,7 @@ import { edit as profileEdit } from '@/routes/profile';
 
 const { mainLinks, groupLinks, user, homeUrl, manageGroupsUrl } = useMockNav();
 
-// Desktop: the guide collapses to a mini rail. Phone: a drop-down drawer.
+// Desktop: the guide collapses to a mini rail. Phone: a drawer from the left.
 const guideOpen = ref(true);
 const drawerOpen = ref(false);
 
@@ -29,102 +30,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
 
 <template>
     <div class="a-shell" :data-guide="guideOpen ? 'full' : 'mini'">
-        <header class="a-mast">
-            <button
-                type="button"
-                class="a-icon-btn a-desk"
-                :aria-label="guideOpen ? 'Collapse guide' : 'Expand guide'"
-                :aria-expanded="guideOpen"
-                @click="guideOpen = !guideOpen"
-            >
-                <Bars3Icon class="size-6" aria-hidden="true" />
-            </button>
-            <Link :href="homeUrl" class="a-brand">
-                <AppLogoIcon class="size-7" />
-                <span>Peristalsis</span>
-            </Link>
-            <div class="flex-1" />
-            <Link
-                v-if="user"
-                :href="profileEdit().url"
-                class="a-avatar a-desk"
-                :aria-label="`Settings for ${user.name}`"
-            >
-                {{ user.name[0] }}
-            </Link>
-            <button
-                type="button"
-                class="a-icon-btn a-phone"
-                :aria-expanded="drawerOpen"
-                aria-controls="a-drawer"
-                :aria-label="drawerOpen ? 'Close menu' : 'Open menu'"
-                @click="drawerOpen = !drawerOpen"
-            >
-                <XMarkIcon
-                    v-if="drawerOpen"
-                    class="size-6"
-                    aria-hidden="true"
-                />
-                <Bars3Icon v-else class="size-6" aria-hidden="true" />
-            </button>
-
-            <Transition name="a-drawer">
-                <nav
-                    v-if="drawerOpen"
-                    id="a-drawer"
-                    class="a-drawer a-phone"
-                    aria-label="Main"
-                >
-                    <ul class="a-drawer-list">
-                        <li v-for="link in mainLinks" :key="link.title">
-                            <Link
-                                :href="link.href"
-                                class="a-drawer-link"
-                                :aria-current="link.active ? 'page' : undefined"
-                            >
-                                <component
-                                    :is="link.icon"
-                                    class="size-6"
-                                    aria-hidden="true"
-                                />
-                                {{ link.title }}
-                            </Link>
-                        </li>
-                    </ul>
-                    <h2 class="a-drawer-head">Groups</h2>
-                    <ul class="a-drawer-list">
-                        <li v-for="link in groupLinks" :key="link.href">
-                            <Link :href="link.href" class="a-drawer-link">
-                                <component
-                                    :is="link.icon"
-                                    class="size-6"
-                                    aria-hidden="true"
-                                />
-                                <span class="flex-1 truncate">{{
-                                    link.title
-                                }}</span>
-                                <span class="a-count">{{ link.count }}</span>
-                            </Link>
-                        </li>
-                    </ul>
-                    <ul class="a-drawer-list a-drawer-foot">
-                        <li v-if="user">
-                            <Link
-                                :href="profileEdit().url"
-                                class="a-drawer-link"
-                            >
-                                <Cog6ToothIcon
-                                    class="size-6"
-                                    aria-hidden="true"
-                                />
-                                Settings
-                            </Link>
-                        </li>
-                    </ul>
-                </nav>
-            </Transition>
-        </header>
-
         <Transition name="a-scrim">
             <button
                 v-if="drawerOpen"
@@ -136,13 +41,44 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
             />
         </Transition>
 
-        <aside class="a-guide a-desk" aria-label="Guide">
+        <!-- One guide for both sizes: fixed rail on desktop, drawer on phone. -->
+        <aside
+            id="a-guide"
+            class="a-guide"
+            :data-open="drawerOpen || undefined"
+            aria-label="Guide"
+        >
+            <div class="a-guide-top">
+                <Link :href="homeUrl" class="a-brand">
+                    <AppLogoIcon class="size-7 flex-none" />
+                    <span class="a-guide-label">Peristalsis</span>
+                </Link>
+                <button
+                    type="button"
+                    class="a-icon-btn a-desk a-collapse"
+                    :aria-label="guideOpen ? 'Collapse guide' : 'Expand guide'"
+                    :aria-expanded="guideOpen"
+                    @click="guideOpen = !guideOpen"
+                >
+                    <ChevronDoubleLeftIcon class="size-5" aria-hidden="true" />
+                </button>
+                <button
+                    type="button"
+                    class="a-icon-btn a-phone"
+                    aria-label="Close menu"
+                    @click="drawerOpen = false"
+                >
+                    <XMarkIcon class="size-6" aria-hidden="true" />
+                </button>
+            </div>
+
             <nav aria-label="Main">
                 <ul class="a-guide-list">
                     <li v-for="link in mainLinks" :key="link.title">
                         <Link
                             :href="link.href"
                             class="a-guide-link"
+                            :title="link.title"
                             :aria-current="link.active ? 'page' : undefined"
                         >
                             <component
@@ -155,6 +91,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
                     </li>
                 </ul>
             </nav>
+
             <div class="a-guide-groups">
                 <div class="a-guide-head">
                     <h2>Groups</h2>
@@ -186,9 +123,42 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
                     </li>
                 </ul>
             </div>
+
+            <Link
+                v-if="user"
+                :href="profileEdit().url"
+                class="a-me"
+                :title="`Settings for ${user.name}`"
+            >
+                <span class="a-avatar" aria-hidden="true">{{
+                    user.name[0]
+                }}</span>
+                <span class="a-guide-label a-me-text">
+                    <span class="a-me-name">{{ user.name }}</span>
+                    <span class="a-me-sub">Settings</span>
+                </span>
+                <Cog6ToothIcon
+                    class="a-me-gear size-5 flex-none"
+                    aria-hidden="true"
+                />
+            </Link>
         </aside>
 
         <main class="a-main">
+            <!-- The only sticky band: menu (phone), then the page's own bar. -->
+            <div class="a-bar">
+                <button
+                    type="button"
+                    class="a-icon-btn a-phone a-menu"
+                    :aria-expanded="drawerOpen"
+                    aria-controls="a-guide"
+                    aria-label="Open menu"
+                    @click="drawerOpen = true"
+                >
+                    <Bars3Icon class="size-6" aria-hidden="true" />
+                </button>
+                <slot name="bar" />
+            </div>
             <slot />
         </main>
     </div>
@@ -196,8 +166,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
 
 <style scoped>
 .a-shell {
-    --a-mast: 3.5rem;
     --a-guide: 15rem;
+    --a-bar: 3.5rem;
     min-height: 100dvh;
 }
 
@@ -219,24 +189,14 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
     }
 }
 
-.a-mast {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    height: var(--a-mast);
-    padding: 0 0.75rem 0 1rem;
-    background: color-mix(in oklch, var(--mk-bg) 92%, transparent);
-    backdrop-filter: blur(16px) saturate(1.4);
-}
-
 .a-brand {
     display: flex;
+    min-width: 0;
+    flex: 1;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.25rem 0.5rem;
+    gap: 0.625rem;
+    height: 2.5rem;
+    padding: 0 0.5rem;
     border-radius: var(--mk-r-control);
     font-family: var(--mk-font-display);
     font-size: 1.125rem;
@@ -246,18 +206,19 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
 
 .a-icon-btn {
     display: flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 999px;
     color: var(--mk-ink);
     transition: background-color var(--mk-dur-micro) var(--mk-ease-out);
 }
 
 .a-icon-sm {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 2rem;
+    height: 2rem;
     color: var(--mk-ink-3);
 }
 
@@ -269,31 +230,40 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
     transform: scale(0.94);
 }
 
-.a-avatar {
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    background: var(--mk-signal);
-    color: var(--mk-signal-ink);
-    font-size: 0.875rem;
-    font-weight: 650;
+.a-collapse {
+    color: var(--mk-ink-3);
+}
+
+.a-shell[data-guide='mini'] .a-collapse svg {
+    transform: rotate(180deg);
 }
 
 /* Guide */
 .a-guide {
     position: fixed;
-    top: var(--a-mast);
+    top: 0;
     bottom: 0;
     left: 0;
+    z-index: 50;
+    display: flex;
     width: var(--a-guide);
     flex-direction: column;
     gap: 0.75rem;
-    padding: 0.5rem 0.75rem 1rem;
+    padding: 0.5rem 0.75rem 0.75rem;
     overflow-y: auto;
+    background: var(--mk-bg);
+    /* Mockup only: clears the floating Tweaks button. Drop in production. */
+    padding-bottom: 4.5rem;
     scrollbar-width: thin;
     scrollbar-color: var(--mk-line-strong) transparent;
+}
+
+.a-guide-top {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: var(--a-bar);
+    margin: -0.5rem 0 0;
 }
 
 .a-guide-list {
@@ -307,7 +277,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    height: 2.5rem;
+    height: 2.75rem;
     padding: 0 0.75rem;
     border-radius: var(--mk-r-control);
     color: var(--mk-ink);
@@ -366,14 +336,76 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
     font-weight: 600;
 }
 
+/* Account: pinned to the foot of the guide. */
+.a-me {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding: 0.5rem;
+    border-top: 1px solid var(--mk-line);
+    border-radius: var(--mk-r-control);
+    color: var(--mk-ink-3);
+    transition: background-color var(--mk-dur-micro) var(--mk-ease-out);
+}
+
+.a-me:hover {
+    background: var(--mk-surface-2);
+}
+
+.a-avatar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: var(--mk-signal);
+    color: var(--mk-signal-ink);
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.a-me-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.a-me-name {
+    overflow: hidden;
+    color: var(--mk-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+}
+
+.a-me-sub {
+    font-size: 0.75rem;
+}
+
+.a-shell[data-guide='mini'] .a-me-gear,
 .a-shell[data-guide='mini'] .a-guide-label,
 .a-shell[data-guide='mini'] .a-guide-head {
     display: none;
 }
 
-.a-shell[data-guide='mini'] .a-guide-link {
+.a-shell[data-guide='mini'] .a-guide-top {
+    flex-direction: column;
+    height: auto;
+    margin: 0;
+}
+
+.a-shell[data-guide='mini'] .a-brand {
+    flex: none;
     justify-content: center;
-    padding: 0;
+}
+
+.a-shell[data-guide='mini'] .a-guide-link,
+.a-shell[data-guide='mini'] .a-me {
+    justify-content: center;
+    padding-right: 0;
+    padding-left: 0;
 }
 
 .a-main {
@@ -386,80 +418,45 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
     }
 }
 
-/* Phone drawer: drops from the masthead, items cascade in. */
-.a-drawer {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    max-height: calc(100dvh - var(--a-mast));
-    overflow-y: auto;
-    padding: 0.5rem 0.75rem 1rem;
-    border-bottom: 1px solid var(--mk-line);
-    background: var(--mk-bg);
-    box-shadow: 0 24px 40px -24px var(--mk-shadow);
-}
-
-.a-drawer-list {
-    display: flex;
-    flex-direction: column;
-}
-
-.a-drawer-head {
-    padding: 1rem 0.75rem 0.25rem;
-    border-top: 1px solid var(--mk-line);
-    margin-top: 0.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-}
-
-.a-drawer-foot {
-    margin-top: 0.5rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--mk-line);
-}
-
-.a-drawer-link {
+/* The single sticky band. Opaque, so nothing scrolls through it. */
+.a-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    min-height: 2.75rem;
-    padding: 0 0.75rem;
-    border-radius: var(--mk-r-control);
-    font-size: 1rem;
+    gap: 0.25rem;
+    height: var(--a-bar);
+    padding: 0 0.5rem;
+    border-bottom: 1px solid var(--mk-line);
+    background: var(--mk-bg);
 }
 
-.a-drawer-link:active,
-.a-drawer-link[aria-current='page'] {
-    background: var(--mk-surface-2);
+@media (min-width: 48rem) {
+    .a-bar {
+        padding: 0 1.5rem;
+    }
 }
 
-.a-drawer-link[aria-current='page'] svg {
-    color: var(--mk-signal);
-}
+/* Phone: the guide becomes a drawer that slides in from the left. */
+@media (max-width: 47.99rem) {
+    .a-guide {
+        width: min(20rem, 85%);
+        box-shadow: 24px 0 48px -24px var(--mk-shadow);
+        transform: translateX(-105%);
+        transition: transform var(--mk-dur-short) var(--mk-ease-in);
+    }
 
-.a-drawer-enter-active {
-    transition:
-        opacity var(--mk-dur-short) var(--mk-ease-out),
-        transform var(--mk-dur-short) var(--mk-ease-out);
-}
-
-.a-drawer-leave-active {
-    transition:
-        opacity var(--mk-dur-micro) var(--mk-ease-in),
-        transform var(--mk-dur-micro) var(--mk-ease-in);
-}
-
-.a-drawer-enter-from,
-.a-drawer-leave-to {
-    opacity: 0;
-    transform: translateY(-0.5rem);
+    .a-guide[data-open] {
+        transform: none;
+        transition: transform var(--mk-dur-long) var(--mk-ease-out);
+    }
 }
 
 .a-scrim {
     position: fixed;
     inset: 0;
-    z-index: 30;
+    z-index: 45;
     background: var(--mk-scrim);
 }
 

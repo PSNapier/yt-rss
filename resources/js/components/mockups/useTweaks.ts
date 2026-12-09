@@ -77,11 +77,11 @@ export const directionDefaults: Record<Version, DirectionDefaults> = {
     },
     a: {
         color: 'cherry',
-        type: 'geist',
-        motion: 'subtle',
-        density: 'default',
+        type: 'plex',
+        motion: 'lively',
+        density: 'compact',
         shape: 'soft',
-        thumb: 'plain',
+        thumb: 'split',
     },
     b: {
         color: 'cyan',

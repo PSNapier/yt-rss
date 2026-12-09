@@ -5,7 +5,7 @@ import {
     StarIcon,
     UserMinusIcon,
 } from '@heroicons/vue/24/outline';
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useInfiniteSentinel, useMockupFeed } from '../useMockupFeed';
 import type { MockFeedProps } from '../useMockupFeed';
 import MockLogo from '../MockLogo.vue';
@@ -28,6 +28,39 @@ const {
     unsubActive,
     unsubSelected,
 } = feed;
+
+// The month in view is named in the sticky bar, so section heads can scroll
+// away with the grid instead of floating over thumbnails.
+const currentId = ref<string | null>(null);
+const current = computed(
+    () =>
+        buckets.value.find((b) => b.id === currentId.value) ??
+        buckets.value[0] ??
+        null,
+);
+let bucketObserver: IntersectionObserver | null = null;
+const observeBuckets = () => {
+    bucketObserver?.disconnect();
+    bucketObserver = new IntersectionObserver(
+        (entries) => {
+            for (const e of entries) {
+                if (e.isIntersecting) {
+                    currentId.value = (e.target as HTMLElement).dataset.bucket!;
+                }
+            }
+        },
+        { rootMargin: '-64px 0px -85% 0px' },
+    );
+    document
+        .querySelectorAll<HTMLElement>('[data-bucket]')
+        .forEach((el) => bucketObserver!.observe(el));
+};
+onMounted(observeBuckets);
+watch(
+    () => buckets.value.map((b) => b.id).join(),
+    () => nextTick(observeBuckets),
+);
+onUnmounted(() => bucketObserver?.disconnect());
 
 const sentinel = ref<HTMLElement | null>(null);
 useInfiniteSentinel(sentinel, feed.loadMore);
@@ -63,7 +96,11 @@ const watchedCount = computed(
 
 <template>
     <ShellA>
-        <div class="a-page">
+        <template #bar>
+            <p v-if="current" class="a-now" aria-live="polite">
+                {{ current.label }}
+                <span>{{ current.items.length }}</span>
+            </p>
             <div class="a-chipbar" role="toolbar" aria-label="Feed filters">
                 <button
                     v-for="chip in chips"
@@ -94,7 +131,8 @@ const watchedCount = computed(
                     Unsubscribe
                 </button>
             </div>
-
+        </template>
+        <div class="a-page">
             <header class="a-head">
                 <div class="a-id">
                     <span class="a-id-mark" aria-hidden="true">
@@ -204,11 +242,12 @@ const watchedCount = computed(
                 v-for="bucket in buckets"
                 :key="bucket.id"
                 class="a-bucket"
+                :data-bucket="bucket.id"
             >
-                <h2 class="a-bucket-head">
-                    {{ bucket.label }}
+                <div class="a-bucket-head">
+                    <h2>{{ bucket.label }}</h2>
                     <span>{{ bucket.items.length }} videos</span>
-                </h2>
+                </div>
                 <TransitionGroup
                     tag="div"
                     name="a-card"
@@ -290,26 +329,44 @@ const watchedCount = computed(
     }
 }
 
-/* Chip bar: YouTube's filter row, sticky under the masthead. */
-.a-chipbar {
-    position: sticky;
-    top: 3.5rem;
-    z-index: 20;
-    display: flex;
-    gap: 0.75rem;
-    margin: 0 -1rem;
-    padding: 0.75rem 1rem;
-    overflow-x: auto;
-    background: color-mix(in oklch, var(--mk-bg) 92%, transparent);
-    backdrop-filter: blur(16px) saturate(1.4);
-    scrollbar-width: none;
+/* Bar: the month in view, then the filters. Lives in the shell's one
+   sticky band. */
+.a-now {
+    display: none;
+    flex: none;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-right: 1rem;
+    margin-right: 0.25rem;
+    border-right: 1px solid var(--mk-line);
+    font-family: var(--mk-font-display);
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
 }
 
-@media (min-width: 48rem) {
-    .a-chipbar {
-        margin: 0 -1.5rem;
-        padding: 0.75rem 1.5rem;
+.a-now span {
+    color: var(--mk-ink-3);
+    font-size: 0.8125rem;
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 64rem) {
+    .a-now {
+        display: flex;
     }
+}
+
+.a-chipbar {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
 .a-chip {
@@ -317,8 +374,8 @@ const watchedCount = computed(
     flex: none;
     align-items: center;
     gap: 0.5rem;
-    height: 2rem;
-    padding: 0 0.875rem;
+    height: 2.5rem;
+    padding: 0 1rem;
     border-radius: var(--mk-r-control);
     background: var(--mk-surface-2);
     color: var(--mk-ink);
@@ -489,9 +546,6 @@ const watchedCount = computed(
 }
 
 .a-bucket-head {
-    position: sticky;
-    top: 7rem;
-    z-index: 10;
     display: flex;
     align-items: baseline;
     gap: 0.75rem;
@@ -503,6 +557,11 @@ const watchedCount = computed(
     overflow-wrap: break-word;
     min-width: 0;
     text-wrap: balance;
+}
+
+.a-bucket-head h2 {
+    font-size: inherit;
+    font-weight: inherit;
 }
 
 .a-bucket-head span {
