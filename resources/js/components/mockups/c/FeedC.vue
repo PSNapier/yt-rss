@@ -726,3 +726,28 @@ const openLead = () => {
     transform: translate(-50%, 1rem);
 }
 </style>
+
+<style scoped>
+/* Phone: the date becomes a sticky strip under the filter line, so a long
+   day never loses which day it is. */
+@media (max-width: 47.99rem) {
+    .c-date {
+        position: sticky;
+        top: calc(4rem + 4.125rem);
+        z-index: 10;
+        margin: 0 -1.25rem;
+        padding: 0.5rem 1.25rem;
+        border-bottom: 1px solid var(--mk-line);
+        background: var(--mk-bg);
+    }
+
+    .c-date-n {
+        font-size: 1.75rem;
+    }
+}
+
+.c-head h1,
+.c-bucket-head {
+    text-wrap: balance;
+}
+</style>
