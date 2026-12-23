@@ -1,8 +1,3 @@
-export interface FeedPreferences {
-    show_watched?: boolean;
-    starred_only?: boolean;
-}
-
 const xsrfToken = (): string => {
     const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
 
@@ -10,18 +5,16 @@ const xsrfToken = (): string => {
 };
 
 /**
- * Persist the feed display toggles (show watched, starred only).
- *
- * A plain fetch, not an Inertia visit: the feed's `videos` prop is deferred,
- * so any visit resets it and flashes the loading skeleton. The UI already
- * updates optimistically.
+ * Write to the server without an Inertia visit. The feed's `videos` prop is
+ * deferred, so any visit would blank it and flash the grid to its skeleton.
  */
-export const postFeedPreferences = (
+export const sendJson = (
     url: string,
-    preferences: FeedPreferences,
+    body: object,
+    method: 'POST' | 'PATCH' = 'POST',
 ): Promise<Response> =>
     fetch(url, {
-        method: 'POST',
+        method,
         credentials: 'same-origin',
         headers: {
             'Content-Type': 'application/json',
@@ -29,5 +22,5 @@ export const postFeedPreferences = (
             'X-Requested-With': 'XMLHttpRequest',
             'X-XSRF-TOKEN': xsrfToken(),
         },
-        body: JSON.stringify(preferences),
+        body: JSON.stringify(body),
     });

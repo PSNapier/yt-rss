@@ -6,26 +6,10 @@ import {
     StarIcon as StarIconSolid,
 } from '@heroicons/vue/24/solid';
 import { computed, ref, watch } from 'vue';
-
-interface Channel {
-    id: number;
-    channel_id: string;
-    name: string;
-}
-
-interface Video {
-    id: number;
-    youtube_video_id: string;
-    title: string;
-    thumbnail_url: string | null;
-    published_at: string;
-    user_state: 'watched' | 'hidden' | null;
-    channel_is_favorite: boolean;
-    channel: Channel;
-}
+import type { FeedVideo } from '@/types';
 
 const props = defineProps<{
-    video: Video;
+    video: FeedVideo;
     /** Unsubscribe mode: a click selects the channel instead of opening. */
     selectable?: boolean;
     selected?: boolean;
@@ -67,9 +51,9 @@ const onClick = (event: MouseEvent) => {
 };
 
 const emit = defineEmits<{
-    (e: 'card-click', video: Video): void;
-    (e: 'select', video: Video): void;
-    (e: 'toggle-watched', video: Video): void;
+    (e: 'card-click', video: FeedVideo): void;
+    (e: 'select', video: FeedVideo): void;
+    (e: 'toggle-watched', video: FeedVideo): void;
 }>();
 </script>
 
@@ -81,15 +65,15 @@ const emit = defineEmits<{
         :role="selectable ? 'button' : undefined"
         :tabindex="selectable ? 0 : undefined"
         :aria-pressed="selectable ? selected : undefined"
-        class="group relative block overflow-hidden rounded-[5px] border-2 bg-card transition-opacity"
+        class="group relative block overflow-hidden rounded-lg border-2 bg-card transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         :class="[
             selected
                 ? 'ring-[3px] ring-cherry ring-offset-2 ring-offset-background'
                 : '',
             video.channel_is_favorite
                 ? video.user_state === 'watched'
-                    ? 'border-[#d4a824] opacity-40 hover:opacity-70'
-                    : 'border-[#d4a824]'
+                    ? 'border-star opacity-40 hover:opacity-70'
+                    : 'border-star'
                 : video.user_state === 'watched'
                   ? 'border-border opacity-40 hover:opacity-70'
                   : 'border-border hover:border-foreground/30',
@@ -148,10 +132,7 @@ const emit = defineEmits<{
                 class="pointer-events-none absolute top-2 right-2 z-10"
                 aria-hidden="true"
             >
-                <StarIconSolid
-                    class="size-5 drop-shadow-md"
-                    style="color: #ecc94b"
-                />
+                <StarIconSolid class="size-5 text-star drop-shadow-md" />
             </div>
         </div>
 
@@ -164,8 +145,8 @@ const emit = defineEmits<{
             </p>
             <div class="flex items-center gap-1.5">
                 <span
-                    class="flex size-4 shrink-0 items-center justify-center rounded-full text-[8.5px] font-bold text-white"
-                    style="background: var(--cherry)"
+                    class="flex size-4 shrink-0 items-center justify-center rounded-full bg-cherry-solid text-[8.5px] font-bold text-cherry-foreground"
+                    aria-hidden="true"
                 >
                     {{ video.channel.name[0] }}
                 </span>

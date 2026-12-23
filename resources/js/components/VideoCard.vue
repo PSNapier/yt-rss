@@ -1,58 +1,53 @@
 <script setup lang="ts">
 import {
-    EyeIcon as EyeIconSolid,
-    EyeSlashIcon as EyeSlashIconSolid,
-    CheckIcon as CheckIconSolid,
-    EllipsisHorizontalIcon,
+    CheckIcon,
+    EyeIcon,
+    NoSymbolIcon,
+    StarIcon,
+} from '@heroicons/vue/24/outline';
+import {
+    CheckCircleIcon as CheckCircleIconSolid,
     StarIcon as StarIconSolid,
 } from '@heroicons/vue/24/solid';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { openInBackgroundTab } from '@/lib/openInBackgroundTab';
 import { relativeAge } from '@/lib/relativeAge';
-
-interface Channel {
-    id: number;
-    channel_id: string;
-    name: string;
-}
-
-interface Video {
-    id: number;
-    youtube_video_id: string;
-    title: string;
-    thumbnail_url: string | null;
-    published_at: string;
-    user_state: 'watched' | 'hidden' | null;
-    channel_is_favorite: boolean;
-    channel: Channel;
-}
+import type { FeedVideo } from '@/types';
 
 const props = defineProps<{
-    video: Video;
+    video: FeedVideo;
     /** Unsubscribe mode: a click selects the channel instead of opening. */
     selectable?: boolean;
     selected?: boolean;
+    /** On screen at load, so the image does not wait. */
+    eager?: boolean;
+}>();
+
+const emit = defineEmits<{
+    open: [];
+    select: [];
+    'toggle-watched': [];
+    'toggle-star': [];
+    hide: [];
 }>();
 
 const videoUrl = computed(
     () => `https://www.youtube.com/watch?v=${props.video.youtube_video_id}`,
 );
-
+const watched = computed(() => props.video.user_state === 'watched');
+const starred = computed(() => props.video.channel_is_favorite);
 const age = computed(() => relativeAge(props.video.published_at));
 
-const emit = defineEmits<{
-    (e: 'card-click', video: Video): void;
-    (e: 'select', video: Video): void;
-    (e: 'context-menu', event: MouseEvent, video: Video): void;
-    (e: 'toggle-watched', video: Video): void;
-}>();
+// The two colour layers are extra images, so a card only gets them once the
+// pointer or focus first reaches it.
+const split = ref(false);
 
 // A plain left click opens the video in a background tab so the app keeps
-// focus. Modified and middle clicks keep the browser's native behaviour.
+// focus. Modified and middle clicks keep the browser's own behaviour.
 const onClick = (event: MouseEvent) => {
     if (props.selectable) {
         event.preventDefault();
-        emit('select', props.video);
+        emit('select');
 
         return;
     }
@@ -68,139 +63,387 @@ const onClick = (event: MouseEvent) => {
         openInBackgroundTab(videoUrl.value);
     }
 
-    emit('card-click', props.video);
+    emit('open');
 };
 
-// Temporarily disabled: set back to true to restore the custom right-click menu
-// and let the native browser context menu go away again.
-const CONTEXT_MENU_ENABLED = false;
+// Without an href the link is a button, so it needs its own key handling.
+const onKey = (event: KeyboardEvent) => {
+    if (props.selectable) {
+        event.preventDefault();
+        emit('select');
+    }
+};
 </script>
 
 <template>
-    <a
-        :href="selectable ? undefined : videoUrl"
-        :target="selectable ? undefined : '_blank'"
-        :rel="selectable ? undefined : 'noopener'"
-        :role="selectable ? 'button' : undefined"
-        :tabindex="selectable ? 0 : undefined"
-        :aria-pressed="selectable ? selected : undefined"
-        class="group relative block overflow-hidden rounded-[5px] border-2 bg-card transition-opacity"
-        :class="[
-            selected
-                ? 'ring-[3px] ring-cherry ring-offset-2 ring-offset-background'
-                : '',
-            video.channel_is_favorite
-                ? video.user_state === 'watched'
-                    ? 'border-[#d4a824] opacity-40 hover:opacity-70'
-                    : 'border-[#d4a824]'
-                : video.user_state === 'watched'
-                  ? 'border-border opacity-40 hover:opacity-70'
-                  : 'border-border hover:border-foreground/30',
-        ]"
-        @click="onClick"
-        @keydown.enter.space.prevent="selectable && emit('select', video)"
-        @contextmenu="
-            !selectable &&
-            CONTEXT_MENU_ENABLED &&
-            $emit('context-menu', $event, video)
-        "
+    <article
+        class="card"
+        :data-watched="watched || undefined"
+        :data-starred="starred || undefined"
+        :data-selected="selected || undefined"
+        @pointerenter="split = true"
+        @focusin="split = true"
     >
-        <!-- Thumbnail -->
-        <div class="relative aspect-video bg-muted">
+        <div class="card-thumb">
             <img
                 v-if="video.thumbnail_url"
                 :src="video.thumbnail_url"
-                :alt="video.title"
-                class="pointer-events-none h-full w-full object-cover"
-                loading="lazy"
+                alt=""
+                :loading="eager ? 'eager' : 'lazy'"
             />
-            <!-- Watched toggle — top left -->
-            <!-- Selected badge (unsubscribe mode) -->
-            <div
-                v-if="selectable && selected"
-                class="pointer-events-none absolute top-2 left-2 z-10 rounded-full bg-cherry p-1 text-white shadow-md"
-                aria-hidden="true"
-            >
-                <CheckIconSolid class="size-4" />
-            </div>
-            <button
-                v-if="!selectable"
-                type="button"
-                class="absolute top-2 left-2 z-10 rounded-full bg-black/55 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/75 focus-visible:opacity-100 pointer-coarse:p-2 pointer-coarse:opacity-100"
-                :class="{ 'opacity-100': video.user_state === 'watched' }"
-                :title="
-                    video.user_state === 'watched'
-                        ? 'Mark as unwatched'
-                        : 'Mark as watched'
-                "
-                :aria-label="
-                    video.user_state === 'watched'
-                        ? 'Mark as unwatched'
-                        : 'Mark as watched'
-                "
-                :aria-pressed="video.user_state === 'watched'"
-                @click.prevent.stop="$emit('toggle-watched', video)"
-            >
-                <EyeSlashIconSolid
-                    v-if="video.user_state === 'watched'"
-                    class="size-4"
-                />
-                <EyeIconSolid v-else class="size-4" />
-            </button>
-
-            <!-- Favorite star — top right -->
-            <div
-                v-if="video.channel_is_favorite"
-                class="pointer-events-none absolute top-2 right-2 z-10"
-                aria-hidden="true"
-            >
-                <StarIconSolid
-                    class="size-5 drop-shadow-md"
-                    style="color: #ecc94b"
-                />
-            </div>
+            <template v-if="split && video.thumbnail_url">
+                <span class="card-split card-split-red" aria-hidden="true">
+                    <img :src="video.thumbnail_url" alt="" />
+                </span>
+                <span class="card-split card-split-blue" aria-hidden="true">
+                    <img :src="video.thumbnail_url" alt="" />
+                </span>
+            </template>
+            <span v-if="watched" class="card-progress" aria-hidden="true" />
+            <span v-if="selected" class="card-check" aria-hidden="true">
+                <CheckIcon class="size-4" />
+            </span>
         </div>
 
-        <!-- Card body -->
-        <div class="p-[10px_11px_12px]">
-            <p
-                class="mb-2 line-clamp-2 h-[2.7em] overflow-hidden text-[13px] leading-[1.35] font-semibold tracking-[-0.005em] text-foreground"
-            >
-                {{ video.title }}
+        <div class="min-w-0">
+            <h3 class="card-title">
+                <a
+                    :href="selectable ? undefined : videoUrl"
+                    :target="selectable ? undefined : '_blank'"
+                    :rel="selectable ? undefined : 'noopener'"
+                    :role="selectable ? 'button' : undefined"
+                    :tabindex="selectable ? 0 : undefined"
+                    :aria-pressed="selectable ? selected : undefined"
+                    class="card-link"
+                    @click="onClick"
+                    @keydown.enter="onKey"
+                    @keydown.space="onKey"
+                    >{{ video.title }}</a
+                >
+            </h3>
+            <p class="card-channel">
+                <span class="truncate">{{ video.channel.name }}</span>
+                <StarIconSolid
+                    v-if="starred"
+                    class="card-star"
+                    aria-label="Starred channel"
+                />
             </p>
-            <div class="flex items-center gap-1.5">
-                <!-- Channel avatar -->
-                <span
-                    class="flex size-4 shrink-0 items-center justify-center rounded-full text-[8.5px] font-bold text-white"
-                    style="background: var(--cherry)"
-                >
-                    {{ video.channel.name[0] }}
-                </span>
-                <span
-                    class="min-w-0 flex-1 truncate text-[11px] text-muted-foreground"
-                >
-                    {{ video.channel.name }}
-                </span>
+            <div class="card-foot">
                 <time
-                    v-if="age"
                     :datetime="video.published_at"
                     :title="new Date(video.published_at).toLocaleString()"
-                    class="shrink-0 text-[11px] text-muted-foreground"
+                    >{{ age }}</time
                 >
-                    {{ age }}
-                </time>
-                <!-- Card menu: always shown on touch, hover-only with a mouse -->
-                <button
+                <div
                     v-if="!selectable"
-                    type="button"
-                    class="-my-1 -mr-1 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100 pointer-coarse:-my-2 pointer-coarse:size-9 pointer-coarse:opacity-100"
-                    aria-label="Video actions"
-                    aria-haspopup="menu"
-                    @click.prevent.stop="$emit('context-menu', $event, video)"
+                    class="card-actions"
+                    role="group"
+                    :aria-label="`Actions for ${video.title}`"
                 >
-                    <EllipsisHorizontalIcon class="size-5" />
-                </button>
+                    <button
+                        type="button"
+                        class="card-action"
+                        data-action="watched"
+                        :aria-pressed="watched"
+                        aria-label="Watched"
+                        :title="
+                            watched ? 'Mark as unwatched' : 'Mark as watched'
+                        "
+                        @click="emit('toggle-watched')"
+                    >
+                        <component
+                            :is="watched ? CheckCircleIconSolid : EyeIcon"
+                            class="size-5"
+                            aria-hidden="true"
+                        />
+                    </button>
+                    <button
+                        type="button"
+                        class="card-action"
+                        data-action="star"
+                        :aria-pressed="starred"
+                        :aria-label="`Star ${video.channel.name}`"
+                        :title="starred ? 'Unstar channel' : 'Star channel'"
+                        @click="emit('toggle-star')"
+                    >
+                        <component
+                            :is="starred ? StarIconSolid : StarIcon"
+                            class="size-5"
+                            aria-hidden="true"
+                        />
+                    </button>
+                    <button
+                        type="button"
+                        class="card-action"
+                        aria-label="Hide video"
+                        title="Hide video"
+                        @click="emit('hide')"
+                    >
+                        <NoSymbolIcon class="size-5" aria-hidden="true" />
+                    </button>
+                </div>
             </div>
         </div>
-    </a>
+    </article>
 </template>
+
+<style scoped>
+.card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+/* Hover plate, drawn behind the card so the image stays put. */
+.card::before {
+    position: absolute;
+    inset: -0.3125rem;
+    z-index: -1;
+    border-radius: calc(var(--radius-card) + 0.25rem);
+    background: var(--card);
+    opacity: 0;
+    content: '';
+    transition: opacity var(--duration-short) var(--ease-enter);
+}
+
+.card:hover::before,
+.card:focus-within::before {
+    opacity: 1;
+}
+
+.card-thumb {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-thumb);
+    background: var(--muted);
+}
+
+.card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Watched steps back: a dimmer image, a quieter title and the resume bar. */
+.card[data-watched] .card-thumb > img {
+    opacity: 0.7;
+}
+
+.card[data-watched] .card-title {
+    color: var(--muted-foreground);
+}
+
+.card[data-starred] .card-thumb {
+    box-shadow: 0 0 0 2px var(--star);
+}
+
+.card[data-selected] .card-thumb {
+    box-shadow:
+        0 0 0 2px var(--background),
+        0 0 0 4px var(--cherry);
+}
+
+/* Soft chroma split: the image again in a red and a blue channel, a hair
+   apart. */
+.card-split {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    transition:
+        opacity var(--duration-short) var(--ease-enter),
+        transform var(--duration-short) var(--ease-enter);
+}
+
+.card-split img {
+    mix-blend-mode: multiply;
+}
+
+.card-split-red {
+    background: var(--split-red);
+}
+
+.card-split-blue {
+    background: var(--split-blue);
+}
+
+.card:is(:hover, :focus-within) .card-split {
+    opacity: 0.4;
+}
+
+.card:is(:hover, :focus-within) .card-split-red {
+    transform: translateX(-2px);
+}
+
+.card:is(:hover, :focus-within) .card-split-blue {
+    transform: translateX(2px);
+}
+
+/* The layers mount under the pointer, so the first hover needs a start. */
+@starting-style {
+    .card:is(:hover, :focus-within) .card-split {
+        opacity: 0;
+        transform: none;
+    }
+}
+
+.card-progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    height: 4px;
+    background: var(--cherry);
+    transform-origin: left;
+    animation: card-fill var(--duration-long) var(--ease-enter);
+}
+
+@keyframes card-fill {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+.card-check {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2;
+    display: flex;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background: var(--cherry-solid);
+    color: var(--cherry-foreground);
+}
+
+.card-title {
+    display: -webkit-box;
+    min-width: 0;
+    margin-bottom: 0.25rem;
+    overflow: hidden;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.375;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+/* Stretched link: the whole card is the target. The actions sit above it. */
+.card-link::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--radius-card);
+    content: '';
+}
+
+.card-link:focus-visible {
+    outline: none;
+}
+
+.card-link:focus-visible::after {
+    outline: 2px solid var(--ring);
+    outline-offset: 0.25rem;
+}
+
+.card-channel {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+.card-star {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex: none;
+    color: var(--star);
+}
+
+.card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--subtle-foreground);
+    font-size: 0.8125rem;
+}
+
+.card-actions {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    /* Full hit areas without pushing the age line down. */
+    margin: -0.5rem -0.375rem -0.5rem 0;
+}
+
+.card-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    color: var(--subtle-foreground);
+    transition:
+        background-color var(--duration-micro) var(--ease-enter),
+        color var(--duration-micro) var(--ease-enter);
+}
+
+@media (pointer: coarse) {
+    .card-action {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+}
+
+.card-action:hover {
+    background: var(--muted);
+    color: var(--foreground);
+}
+
+.card-action:active {
+    background: var(--border-strong);
+}
+
+.card-action:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+}
+
+.card-action[data-action='watched'][aria-pressed='true'] {
+    color: var(--cherry);
+}
+
+.card-action[data-action='star'][aria-pressed='true'] {
+    color: var(--star);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card::before,
+    .card-split {
+        transition: none;
+    }
+
+    .card-progress {
+        animation: none;
+    }
+
+    .card:is(:hover, :focus-within) .card-split {
+        transform: none;
+    }
+}
+</style>

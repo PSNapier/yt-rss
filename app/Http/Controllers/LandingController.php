@@ -17,7 +17,7 @@ class LandingController extends Controller
             ->channelGroups()
             ->visible()
             ->orderBy('name')
-            ->first(['id']);
+            ->first(['id', 'slug']);
 
         return $group === null
             ? to_route('feed.index')

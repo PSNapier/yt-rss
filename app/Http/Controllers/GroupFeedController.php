@@ -26,7 +26,7 @@ class GroupFeedController extends Controller
         $capEnabled = (bool) $request->user()->feed_cap_enabled;
 
         return Inertia::render('Groups/Show', [
-            'group' => $group->only(['id', 'name', 'icon', 'color']),
+            'group' => $group->only(['id', 'name', 'slug', 'icon', 'color']),
             'capEnabled' => $capEnabled,
             'showWatched' => (bool) $request->user()->feed_show_watched,
             'starredOnly' => (bool) $request->user()->feed_starred_only,
@@ -74,6 +74,21 @@ class GroupFeedController extends Controller
                     ->withQueryString();
             }),
         ]);
+    }
+
+    /**
+     * Old bookmarks use `/groups/{id}`. Only reached when no slug matched, so a
+     * group whose slug is a number wins over an id.
+     */
+    public function redirectFromId(Request $request): RedirectResponse
+    {
+        $value = (string) $request->route('group');
+
+        abort_unless(ctype_digit($value), 404);
+
+        $group = $request->user()->channelGroups()->findOrFail($value);
+
+        return to_route('groups.show', [$group, ...$request->query()]);
     }
 
     public function refresh(Request $request, ChannelGroup $group, RssFetcher $fetcher): RedirectResponse

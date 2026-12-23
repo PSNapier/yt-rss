@@ -3,9 +3,9 @@ import type { Component } from 'vue';
 import { computed } from 'vue';
 import { useMainNavItems } from '@/composables/useMainNavItems';
 import { resolveGroupIcon } from '@/lib/groupIcons';
+import { landing } from '@/routes';
 import groups from '@/routes/groups';
 import subscriptions from '@/routes/subscriptions';
-import { landing } from '@/routes';
 
 export interface MockNavLink {
     title: string;
@@ -18,6 +18,7 @@ export interface MockNavLink {
 interface SharedGroup {
     id: number;
     name: string;
+    slug: string;
     icon: string | null;
     color: string | null;
     channels_count?: number;
@@ -45,7 +46,7 @@ export function useMockNav() {
         ((page.props.channelGroups as SharedGroup[] | undefined) ?? []).map(
             (g) => ({
                 title: g.name,
-                href: groups.show(g.id).url,
+                href: groups.show(g.slug).url,
                 icon: resolveGroupIcon(g.icon, g.name),
                 active: false,
                 count: g.channels_count,
