@@ -82,6 +82,10 @@ export function useUnsubscribeMode(options: {
         }
     };
 
+    const setDialogOpen = (open: boolean) => {
+        dialogOpen.value = open;
+    };
+
     // Feeds whose cached state goes stale: All Videos and Shorts always, plus
     // every group that loses at least one channel.
     const affectedCacheKeys = (items: UnsubscribeItem[]): string[] => {
@@ -141,6 +145,7 @@ export function useUnsubscribeMode(options: {
         toggleChannel,
         deselect,
         openDialog,
+        setDialogOpen,
         confirm,
     };
 }

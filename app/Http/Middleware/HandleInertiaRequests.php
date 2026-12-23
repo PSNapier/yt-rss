@@ -54,10 +54,11 @@ class HandleInertiaRequests extends Middleware
                     ->visible()
                     ->withCount('channels')
                     ->orderBy('name')
-                    ->get(['id', 'name', 'icon', 'color'])
+                    ->get(['id', 'name', 'slug', 'icon', 'color'])
                     ->map(fn (ChannelGroup $group) => [
                         'id' => $group->id,
                         'name' => $group->name,
+                        'slug' => $group->slug,
                         'icon' => $group->icon,
                         'color' => $group->color,
                         'channels_count' => $group->channels_count,

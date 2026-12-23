@@ -3,6 +3,7 @@ import {
     EyeIcon,
     EyeSlashIcon,
     PaintBrushIcon,
+    QueueListIcon,
     Squares2X2Icon,
     StarIcon,
     StopIcon,
@@ -11,8 +12,8 @@ import {
 import { StarIcon as StarIconSolid } from '@heroicons/vue/24/solid';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, useTemplateRef } from 'vue';
+import AppBar from '@/components/AppBar.vue';
 import GroupAppearanceDialog from '@/components/GroupAppearanceDialog.vue';
-import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -32,6 +33,7 @@ import subscriptions from '@/routes/subscriptions';
 interface Group {
     id: number;
     name: string;
+    slug: string;
     icon: string | null;
     color: string | null;
     channels_count: number;
@@ -467,16 +469,25 @@ const onImportFile = (e: Event) => {
 <template>
     <Head title="Subscriptions" />
 
-    <div class="flex h-full flex-1 flex-col gap-6 p-4">
-        <Heading
-            title="Subscriptions"
-            description="Your channel groups and every channel in them."
+    <AppBar>
+        <QueueListIcon
+            class="mr-1.5 size-5.5 shrink-0 text-cherry"
+            aria-hidden="true"
         />
+        <h1 class="truncate font-semibold tracking-tight md:text-lg">
+            Subscriptions
+        </h1>
+    </AppBar>
+
+    <div class="flex flex-col gap-6 px-4 pt-6 pb-24 md:px-6">
+        <p class="text-sm text-muted-foreground">
+            Your channel groups and every channel in them.
+        </p>
 
         <!-- Group management -->
         <section
             id="group-management"
-            class="flex max-w-2xl scroll-mt-6 flex-col gap-4 rounded-xl border p-4"
+            class="flex max-w-2xl scroll-mt-20 flex-col gap-4 rounded-xl border p-4"
         >
             <div
                 class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
@@ -608,7 +619,7 @@ const onImportFile = (e: Event) => {
                             }}</span>
                             <Link
                                 v-else
-                                :href="groupRoutes.show(group.id).url"
+                                :href="groupRoutes.show(group.slug).url"
                                 class="font-medium hover:underline"
                             >
                                 {{ group.name }}
@@ -1025,7 +1036,7 @@ const onImportFile = (e: Event) => {
                     >
                         <h4
                             :id="`subscription-group-${group.id}`"
-                            class="mb-1.5 flex scroll-mt-6 items-center gap-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+                            class="mb-1.5 flex scroll-mt-20 items-center gap-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
                             :class="{ 'opacity-50': group.hidden }"
                         >
                             <EyeSlashIcon

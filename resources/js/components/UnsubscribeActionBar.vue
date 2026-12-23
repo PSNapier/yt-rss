@@ -5,49 +5,143 @@ defineEmits<{ clear: []; remove: []; exit: [] }>();
 </script>
 
 <template>
-    <!-- Spacer so the fixed bar never covers the last row of cards. -->
-    <div class="h-16" aria-hidden="true" />
-
-    <!-- Fixed, not sticky: the layout's <main> clips overflow, which breaks
-         sticky positioning against the window scroll. -->
-    <div
-        class="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4"
-    >
-        <div
-            class="pointer-events-auto flex w-full max-w-xl items-center gap-3 rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg"
-            role="region"
-            aria-label="Unsubscribe mode"
+    <div class="action-bar" role="region" aria-label="Unsubscribe mode">
+        <p aria-live="polite">
+            <template v-if="count === 0">
+                <span class="max-sm:hidden"
+                    >Click a video to select its channel</span
+                >
+                <span class="sm:hidden">Tap a video</span>
+            </template>
+            <template v-else>
+                <strong>{{ count }}</strong
+                >{{ ' ' }}
+                <span class="max-sm:hidden">{{
+                    count === 1 ? 'channel ' : 'channels '
+                }}</span
+                >selected
+            </template>
+        </p>
+        <button type="button" :disabled="count === 0" @click="$emit('clear')">
+            Clear
+        </button>
+        <button
+            type="button"
+            class="action-bar-remove"
+            :disabled="count === 0"
+            @click="$emit('remove')"
         >
-            <span class="min-w-0 flex-1 text-sm">
-                <span class="font-semibold">{{ count }}</span>
-                channel{{ count === 1 ? '' : 's' }} selected
-                <span v-if="count === 0" class="text-muted-foreground">
-                    (click a video to select its channel)
-                </span>
-            </span>
-            <button
-                type="button"
-                class="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
-                :disabled="count === 0"
-                @click="$emit('clear')"
-            >
-                Clear
-            </button>
-            <button
-                type="button"
-                class="rounded-md bg-cherry px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-                :disabled="count === 0"
-                @click="$emit('remove')"
-            >
-                Remove subscriptions
-            </button>
-            <button
-                type="button"
-                class="rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                @click="$emit('exit')"
-            >
-                Done
-            </button>
-        </div>
+            Unsubscribe
+        </button>
+        <button type="button" @click="$emit('exit')">Done</button>
     </div>
 </template>
+
+<style scoped>
+.action-bar {
+    position: fixed;
+    right: 0;
+    bottom: 1.25rem;
+    left: 0;
+    z-index: 42;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: max-content;
+    max-width: calc(100% - 1rem);
+    margin: 0 auto;
+    padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: 0 12px 28px -14px var(--shadow-tint);
+    font-size: 0.875rem;
+}
+
+.action-bar p {
+    margin-right: 0.5rem;
+    white-space: nowrap;
+}
+
+.action-bar strong {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.action-bar button {
+    height: 2.5rem;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.action-bar button:hover:enabled {
+    background: var(--muted);
+}
+
+.action-bar button:active:enabled {
+    background: var(--border-strong);
+}
+
+.action-bar button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+.action-bar .action-bar-remove:enabled {
+    background: var(--cherry-solid);
+    color: var(--cherry-foreground);
+}
+
+.action-bar .action-bar-remove:hover:enabled,
+.action-bar .action-bar-remove:active:enabled {
+    background: color-mix(in oklch, var(--cherry-solid) 85%, var(--scrim));
+}
+
+.action-bar button:disabled {
+    color: var(--subtle-foreground);
+    cursor: not-allowed;
+}
+
+@media (max-width: 22.49rem) {
+    .action-bar {
+        padding-left: 0.875rem;
+        font-size: 0.8125rem;
+    }
+
+    .action-bar p {
+        margin-right: 0;
+    }
+
+    .action-bar button {
+        padding: 0 0.5rem;
+    }
+}
+
+.action-bar-enter-active {
+    transition:
+        opacity var(--duration-short) var(--ease-enter),
+        transform var(--duration-short) var(--ease-enter);
+}
+
+.action-bar-leave-active {
+    transition:
+        opacity var(--duration-micro) var(--ease-exit),
+        transform var(--duration-micro) var(--ease-exit);
+}
+
+.action-bar-enter-from,
+.action-bar-leave-to {
+    opacity: 0;
+    transform: translateY(1rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .action-bar-enter-active,
+    .action-bar-leave-active {
+        transition: none;
+    }
+}
+</style>

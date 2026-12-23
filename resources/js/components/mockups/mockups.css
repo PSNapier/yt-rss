@@ -1,0 +1,245 @@
+/* Hallmark · shape: app screen · scope: app · theme: custom (4 directions from .reference/design-exploration/BRIEF.md) · genre: YouTube-lineage product UI · signal: cherry (fixed by the brief) · v2.0.0
+ * pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: S, the card anatomy is YouTube's by design; each direction earns specificity through its shell and its one signature (A watched bar, B telemetry rail, C letterbox lead and date column, D pressable blocks)
+ * dismissed 62 · Vue <Transition> enter-from and leave-to classes exist only during a transition, every element is visible at rest
+ * answered F7 · round avatars, the channel mark and the selected check are YouTube's own round shapes, not pills on boxes
+ * waive 64 · Direction B sets labels, readouts and the age chip in mono · the brief names B an instrument panel with mono labels and telemetry readouts, so mono is B's material, never used in A, C or D labels
+ * waive 27 rejected by user rule: the user's global CLAUDE.md forbids reduced-motion handling, so no prefers-reduced-motion fallback ships
+ */
+
+/* Shared mockup styles. Tokens live in the "Mockup tokens" block of
+   resources/css/app.css. Direction-specific styles live in each direction's
+   components. */
+
+html,
+body {
+    overflow-x: clip;
+}
+
+.mk {
+    min-height: 100dvh;
+    background: var(--mk-bg);
+    color: var(--mk-ink);
+    font-family: var(--mk-font-body);
+}
+
+.mk ::selection {
+    background: var(--mk-signal);
+    color: var(--mk-signal-ink);
+}
+
+.mk :focus-visible {
+    outline: 2px solid var(--mk-focus);
+    outline-offset: 2px;
+}
+
+/* The video grid. Column counts come from the density tokens. */
+.mk-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mk-gap-y) var(--mk-gap);
+}
+
+@media (min-width: 40rem) {
+    .mk-grid {
+        grid-template-columns: repeat(var(--mk-cols-sm), minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 64rem) {
+    .mk-grid {
+        grid-template-columns: repeat(var(--mk-cols-lg), minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 80rem) {
+    .mk-grid {
+        grid-template-columns: repeat(var(--mk-cols-xl), minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 110rem) {
+    .mk-grid {
+        grid-template-columns: repeat(var(--mk-cols-2xl), minmax(0, 1fr));
+    }
+}
+
+/* Staggered load: self-running, so content is visible without scripts. */
+@keyframes mk-rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+.mk-rise > * {
+    animation: mk-rise var(--mk-dur-long) var(--mk-ease-out) both;
+}
+
+.mk-rise > :nth-child(2) {
+    animation-delay: calc(var(--mk-stagger) * 1);
+}
+.mk-rise > :nth-child(3) {
+    animation-delay: calc(var(--mk-stagger) * 2);
+}
+.mk-rise > :nth-child(4) {
+    animation-delay: calc(var(--mk-stagger) * 3);
+}
+.mk-rise > :nth-child(5) {
+    animation-delay: calc(var(--mk-stagger) * 4);
+}
+.mk-rise > :nth-child(6) {
+    animation-delay: calc(var(--mk-stagger) * 5);
+}
+.mk-rise > :nth-child(7) {
+    animation-delay: calc(var(--mk-stagger) * 6);
+}
+.mk-rise > :nth-child(8) {
+    animation-delay: calc(var(--mk-stagger) * 7);
+}
+.mk-rise > :nth-child(9) {
+    animation-delay: calc(var(--mk-stagger) * 8);
+}
+.mk-rise > :nth-child(10) {
+    animation-delay: calc(var(--mk-stagger) * 9);
+}
+.mk-rise > :nth-child(11) {
+    animation-delay: calc(var(--mk-stagger) * 10);
+}
+.mk-rise > :nth-child(n + 12) {
+    animation-delay: calc(var(--mk-stagger) * 11);
+}
+
+/* Skeleton shimmer for loading states. */
+@keyframes mk-shimmer {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+.mk-skel {
+    position: relative;
+    overflow: hidden;
+    background: var(--mk-surface-2);
+}
+
+.mk-skel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in oklch, var(--mk-ink) 7%, transparent),
+        transparent
+    );
+    animation: mk-shimmer 1.4s var(--mk-ease-out) infinite;
+}
+
+.mk[data-motion='off'] .mk-skel::after {
+    animation: none;
+}
+
+/* Thumbnail frame shared by all directions. */
+.mk-thumb {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--mk-surface-2);
+    border-radius: var(--mk-r-thumb);
+}
+
+.mk-thumb > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Thumbnail axis: scanline and grain */
+.mk[data-thumb='grain'] .mk-thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        to bottom,
+        var(--mk-scan) 0 1px,
+        transparent 1px 3px
+    );
+    mix-blend-mode: multiply;
+}
+
+/* Thumbnail axis: chromatic split on hover. Two copies of the image are
+   multiplied into a red and a blue channel and offset on card hover. */
+.mk-split {
+    display: none;
+}
+
+.mk[data-thumb='split'] .mk-split,
+.mk[data-thumb='soft-split'] .mk-split {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    opacity: 0;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    transition:
+        opacity var(--mk-dur-short) var(--mk-ease-out),
+        transform var(--mk-dur-short) var(--mk-ease-out);
+}
+
+.mk-split > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+}
+
+.mk-split-r {
+    background: var(--mk-ana-r);
+}
+
+.mk-split-b {
+    background: var(--mk-ana-b);
+}
+
+.mk[data-thumb='split'] .mk-card:hover .mk-split,
+.mk[data-thumb='split'] .mk-card:focus-visible .mk-split {
+    opacity: 0.8;
+}
+
+.mk[data-thumb='split'] .mk-card:hover .mk-split-r,
+.mk[data-thumb='split'] .mk-card:focus-visible .mk-split-r {
+    transform: translateX(-6px);
+}
+
+.mk[data-thumb='split'] .mk-card:hover .mk-split-b,
+.mk[data-thumb='split'] .mk-card:focus-visible .mk-split-b {
+    transform: translateX(6px);
+}
+
+/* Soft split: half the offset, under half the strength. A shimmer, not a
+   glitch. */
+.mk[data-thumb='soft-split'] .mk-card:hover .mk-split,
+.mk[data-thumb='soft-split'] .mk-card:focus-within .mk-split {
+    opacity: 0.4;
+}
+
+.mk[data-thumb='soft-split'] .mk-card:hover .mk-split-r,
+.mk[data-thumb='soft-split'] .mk-card:focus-within .mk-split-r {
+    transform: translateX(-2px);
+}
+
+.mk[data-thumb='soft-split'] .mk-card:hover .mk-split-b,
+.mk[data-thumb='soft-split'] .mk-card:focus-within .mk-split-b {
+    transform: translateX(2px);
+}
+
+/* Colour axis: anaglyph display heads, red and blue channel offsets. */
+.mk[data-color='anaglyph'] .mk-ana {
+    text-shadow:
+        -0.04em 0 color-mix(in oklch, var(--mk-ana-r) 75%, transparent),
+        0.04em 0 color-mix(in oklch, var(--mk-ana-b) 75%, transparent);
+}

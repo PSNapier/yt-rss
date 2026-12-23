@@ -26,9 +26,3 @@ export const GROUP_COLORS: GroupColor[] = [
 export function resolveGroupColor(key: string | null | undefined): GroupColor | null {
     return GROUP_COLORS.find((color) => color.key === key) ?? null;
 }
-
-export function heroGradient(key: string | null | undefined): string {
-    const color = resolveGroupColor(key);
-
-    return `linear-gradient(180deg, ${color?.top ?? 'var(--cherry)'} 0%, ${color?.deep ?? 'var(--cherry-deep)'} 100%)`;
-}

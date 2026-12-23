@@ -8,11 +8,13 @@ use App\Http\Controllers\FeedCapController;
 use App\Http\Controllers\FeedPreferencesController;
 use App\Http\Controllers\GroupFeedController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Mockups\FeedMockupController;
 use App\Http\Controllers\ShortsCategoryFilterController;
 use App\Http\Controllers\ShortsFeedController;
 use App\Http\Controllers\ShortsVisibilityController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\VideoStateController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -29,8 +31,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('groups/{group}', [ChannelGroupController::class, 'update'])->name('groups.update');
     Route::delete('groups/{group}', [ChannelGroupController::class, 'destroy'])->name('groups.destroy');
 
-    Route::get('groups/{group}', [GroupFeedController::class, 'show'])->name('groups.show');
-    Route::post('groups/{group}/refresh', [GroupFeedController::class, 'refresh'])->name('groups.refresh');
+    Route::get('groups/{group:slug}', [GroupFeedController::class, 'show'])
+        ->name('groups.show')
+        ->missing(fn (Request $request) => app(GroupFeedController::class)->redirectFromId($request));
+    Route::post('groups/{group:slug}/refresh', [GroupFeedController::class, 'refresh'])->name('groups.refresh');
 
     Route::get('channels/search', [ChannelController::class, 'search'])->name('channels.search');
 
@@ -52,5 +56,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::post('videos/{youtubeVideoId}/state', [VideoStateController::class, 'store'])->name('videos.state.store');
 });
+
+// Local-only design mockups (see .reference/design-exploration).
+if (app()->isLocal()) {
+    Route::get('mockups/feed', FeedMockupController::class)->name('mockups.feed');
+}
 
 require __DIR__.'/settings.php';

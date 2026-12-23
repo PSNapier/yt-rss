@@ -79,7 +79,7 @@ test('user cannot view another user group feed', function () {
     $other = User::factory()->create();
     $group = ChannelGroup::factory()->for($owner)->create();
 
-    $this->actingAs($other)->get(route('groups.show', $group))->assertForbidden();
+    $this->actingAs($other)->get(route('groups.show', $group))->assertNotFound();
 });
 
 test('user cannot rename another user group', function () {

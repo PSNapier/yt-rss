@@ -9,6 +9,7 @@ use App\Models\UserChannelCap;
 use App\Services\ChannelResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -23,7 +24,7 @@ class SubscriptionController extends Controller
         $groups = $user->channelGroups()
             ->withCount('channels')
             ->orderBy('name')
-            ->get(['id', 'name', 'icon', 'color', 'hidden']);
+            ->get(['id', 'name', 'slug', 'icon', 'color', 'hidden']);
 
         $userGroupIds = $groups->pluck('id')->all();
 
@@ -58,6 +59,7 @@ class SubscriptionController extends Controller
             'groups' => $groups->map(fn (ChannelGroup $g) => [
                 'id' => $g->id,
                 'name' => $g->name,
+                'slug' => $g->slug,
                 'icon' => $g->icon,
                 'color' => $g->color,
                 'channels_count' => $g->channels_count,
@@ -154,7 +156,7 @@ class SubscriptionController extends Controller
         return back();
     }
 
-    public function toggleFavorite(Request $request, Channel $channel): RedirectResponse
+    public function toggleFavorite(Request $request, Channel $channel): RedirectResponse|HttpResponse
     {
         $user = $request->user();
 
@@ -177,7 +179,9 @@ class SubscriptionController extends Controller
             $user->favoritedChannels()->detach($channel->id);
         }
 
-        return back();
+        // The feed cards star over plain fetch, which would replay the PATCH on a
+        // redirect target.
+        return $request->expectsJson() ? response()->noContent() : back();
     }
 
     public function updateCap(Request $request, Channel $channel): RedirectResponse

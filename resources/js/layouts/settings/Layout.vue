@@ -29,7 +29,7 @@ const { isCurrentOrParentUrl } = useCurrentUrl();
 </script>
 
 <template>
-    <div class="px-4 py-6">
+    <div class="px-4 pt-6 pb-24 md:px-6">
         <Heading
             title="Settings"
             description="Manage your profile and account settings"

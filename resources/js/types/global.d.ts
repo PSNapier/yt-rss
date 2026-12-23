@@ -19,7 +19,14 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
-            channelGroups: Array<{ id: number; name: string }>;
+            channelGroups: Array<{
+                id: number;
+                name: string;
+                slug: string;
+                icon: string | null;
+                color: string | null;
+                channels_count?: number;
+            }>;
             shortsHidden: boolean;
             [key: string]: unknown;
         };

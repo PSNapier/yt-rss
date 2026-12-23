@@ -58,7 +58,7 @@ it('returns stats on each feed', function () {
         $response = $this->actingAs($user)->get($url, inertiaPartial($component, ['stats']));
 
         $response->assertOk();
-        expect($response->json('props.stats'))->toHaveKeys(['channel_count', 'starred_count', 'most_watched'])
+        expect($response->json('props.stats'))->toHaveKeys(['channel_count', 'starred_count', 'most_watched', 'watch_times'])
             ->and($response->json('props.stats.channel_count'))->toBe(1)
             ->and($response->json('props.stats.starred_count'))->toBe(1)
             ->and($response->json('props.stats.most_watched'))->toHaveKeys(['all_time', 'last_30_days', 'ratio']);
@@ -153,4 +153,42 @@ it('scopes stats to the feed and user', function () {
 
     $empty = statsFor(User::factory()->create(), [$inFeed->id]);
     expect($empty['most_watched'])->toBe(['all_time' => null, 'last_30_days' => null, 'ratio' => null]);
+});
+
+it('lists watch times oldest first for the last 53 weeks', function () {
+    $this->freezeSecond();
+    $user = User::factory()->create();
+    $channel = Channel::factory()->create();
+
+    seedWatches($user, $channel, 1, 1, now()->subDay());
+    seedWatches($user, $channel, 2, 1, now()->subWeeks(53));
+    seedWatches($user, $channel, 1, 1, now()->subWeeks(53)->subSecond());
+
+    expect(statsFor($user, [$channel->id])['watch_times'])->toBe([
+        now()->subWeeks(53)->toIso8601String(),
+        now()->subDay()->toIso8601String(),
+    ]);
+});
+
+it('filters watch times like the other stats', function () {
+    $this->freezeSecond();
+    $user = User::factory()->create();
+    $inFeed = Channel::factory()->create();
+    $outOfFeed = Channel::factory()->create();
+
+    seedWatches($user, $inFeed, 1, 1, now()->subDays(3));
+    seedWatches($user, $inFeed, 1, 1, now()->subDays(2), true);
+    seedWatches($user, $outOfFeed, 1, 1);
+    seedWatches(User::factory()->create(), $inFeed, 1, 1);
+
+    $hidden = Video::factory()->create(['channel_id' => $inFeed->id, 'is_short' => false]);
+    UserVideoState::factory()->create([
+        'user_id' => $user->id,
+        'youtube_video_id' => $hidden->youtube_video_id,
+        'state' => 'hidden',
+    ]);
+
+    expect(statsFor($user, [$inFeed->id])['watch_times'])->toBe([now()->subDays(3)->toIso8601String()])
+        ->and(statsFor($user, [$inFeed->id], true)['watch_times'])->toBe([now()->subDays(2)->toIso8601String()])
+        ->and(statsFor($user, [])['watch_times'])->toBe([]);
 });
